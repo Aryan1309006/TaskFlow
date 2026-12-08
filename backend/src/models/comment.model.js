@@ -1,0 +1,47 @@
+const mongoose = require("mongoose");
+
+const commentSchema = new mongoose.Schema(
+  {
+    task: { type: mongoose.Schema.Types.ObjectId, ref: "Task", required: true },
+    author: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    content: { type: String, required: true, trim: true, maxlength: 3000 },
+  },
+  { timestamps: true },
+);
+
+const notificationSchema = new mongoose.Schema(
+  {
+    recipient: { type: ObjectId, ref: "User", required: true },
+    sender: { type: ObjectId, ref: "User", default: null },
+    type: { type: String, required: true },
+    message: { type: String, required: true, maxlength: 300 },
+    resourceType: {
+      type: String,
+      enum: ["project", "task", "comment", "invitation"],
+    },
+    resourceId: { type: ObjectId },
+    isRead: { type: Boolean, default: false },
+  },
+  { timestamps: true },
+);
+
+const activitySchema = new mongoose.Schema(
+  {
+    workspace: { type: ObjectId, ref: "Workspace", required: true },
+    project: { type: ObjectId, ref: "Project", required: true },
+    task: { type: ObjectId, ref: "Task", default: null },
+    actor: { type: ObjectId, ref: "User", required: true },
+    action: { type: String, required: true },
+    metadata: { type: Object, default: {} },
+  },
+  { timestamps: true },
+);
+const Comment = mongoose.model("Comment", commentSchema);
+
+const Notification = mongoose.model("Notification", notificationSchema);
+const Activity = mongoose.model("Activity", activitySchema);
+module.exports = { Comment, Notification, Activity };
