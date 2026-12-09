@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const ObjectId = mongoose.Schema.Types.ObjectId;
 
 const commentSchema = new mongoose.Schema(
   {
@@ -10,7 +11,7 @@ const commentSchema = new mongoose.Schema(
     },
     content: { type: String, required: true, trim: true, maxlength: 3000 },
   },
-  { timestamps: true },
+  { timestamps: true }
 );
 
 const notificationSchema = new mongoose.Schema(
@@ -26,19 +27,19 @@ const notificationSchema = new mongoose.Schema(
     resourceId: { type: ObjectId },
     isRead: { type: Boolean, default: false },
   },
-  { timestamps: true },
+  { timestamps: true }
 );
 
 const activitySchema = new mongoose.Schema(
   {
-    workspace: { type: ObjectId, ref: "Workspace", required: true },
+    workspace: { type: ObjectId, ref: "Workplace", required: true },
     project: { type: ObjectId, ref: "Project", required: true },
     task: { type: ObjectId, ref: "Task", default: null },
     actor: { type: ObjectId, ref: "User", required: true },
     action: { type: String, required: true },
     metadata: { type: Object, default: {} },
   },
-  { timestamps: true },
+  { timestamps: true }
 );
 const Comment = mongoose.model("Comment", commentSchema);
 

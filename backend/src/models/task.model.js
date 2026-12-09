@@ -6,7 +6,7 @@ const taskSchema = new mongoose.Schema(
     description: { type: String, maxlength: 5000, default: "" },
     workspace: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Workspace",
+      ref: "Workplace",
       required: true,
     },
     project: {
@@ -39,13 +39,12 @@ const taskSchema = new mongoose.Schema(
     dueDate: { type: Date, default: null },
     attachments: [{ url: String, publicId: String, fileName: String }],
   },
-  { timestamps: true },
+  { timestamps: true }
 );
 
 taskSchema.index({ workspace: 1, project: 1, position: 1 });
 taskSchema.index({ project: 1, status: 1, position: 1 });
 taskSchema.index({ workspace: 1, assignee: 1, status: 1 });
 taskSchema.index({ project: 1, dueDate: 1 });
-
 
 module.exports = mongoose.model("Task", taskSchema);

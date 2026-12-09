@@ -4,9 +4,13 @@ const workplaceSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 100 },
     description: { type: String, maxlength: 500, default: "" },
-    owner: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    owner: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
   },
-  { timestamps: true },
+  { timestamps: true }
 );
 const Workplace = mongoose.model("Workplace", workplaceSchema);
 
@@ -25,10 +29,13 @@ const workplaceMemberSchema = new mongoose.Schema(
     },
     joinedAt: { type: Date, default: Date.now },
   },
-  { timestamps: true },
+  { timestamps: true }
 );
 workplaceMemberSchema.index({ workspace: 1, user: 1 }, { unique: true });
 
-const WorkplaceMember = mongoose.model("WorkplaceMember", workplaceMemberSchema);
+const WorkplaceMember = mongoose.model(
+  "WorkplaceMember",
+  workplaceMemberSchema
+);
 
 module.exports = { Workplace, WorkplaceMember };

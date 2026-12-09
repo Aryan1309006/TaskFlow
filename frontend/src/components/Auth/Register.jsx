@@ -1,0 +1,192 @@
+import React from 'react'
+import logoLight from "../../assets/logo/task-flow-light.svg";
+import logoDark from "../../assets/logo/task-flow-dark.svg";
+import aside from "../../assets/auth/taskflow_rocket_panel.svg";
+export const Register = () => {
+  return (
+    <div className='h-screen w-full flex'>
+      <div className='w-1/3 bg-violet-600'>
+        <img src={aside} alt="Register" className="h-full w-full object-cover" />
+      </div>
+       <section className="relative flex min-h-screen flex-1 items-center justify-center px-6 py-16 sm:px-10">
+        <div className="absolute right-6 top-6 sm:right-10 sm:top-8">
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+        </div>
+
+        <div className="w-full max-w-md">
+          <a href="/" aria-label="TaskFlow home" className="inline-flex">
+            <img
+              src={logoLight}
+              alt="TaskFlow"
+              className="h-10 w-auto dark:hidden"
+            />
+            <img
+              src={logoDark}
+              alt="TaskFlow"
+              className="hidden h-10 w-auto dark:block"
+            />
+          </a>
+
+          <div className="mt-10">
+            <h2 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
+              Welcome back
+            </h2>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+              Sign in to your account to continue.
+            </p>
+          </div>
+
+          <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
+            <div>
+              <label
+                htmlFor="email"
+                className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200"
+              >
+                Email address
+              </label>
+              <div className="relative">
+                <Mail
+                  aria-hidden="true"
+                  size={18}
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  placeholder="you@example.com"
+                  className="h-12 w-full rounded-lg border border-slate-300 bg-white pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:border-violet-400"
+                />
+              </div>
+            </div>
+
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-4">
+                <label
+                  htmlFor="password"
+                  className="text-sm font-medium text-slate-700 dark:text-slate-200"
+                >
+                  Password
+                </label>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setNotice("Password reset is not connected yet.")
+                  }
+                  className="text-sm font-medium text-violet-700 hover:text-violet-800 dark:text-violet-300 dark:hover:text-violet-200"
+                >
+                  Forgot password?
+                </button>
+              </div>
+              <div className="relative">
+                <LockKeyhole
+                  aria-hidden="true"
+                  size={18}
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+                <input
+                  id="password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  required
+                  placeholder="Enter your password"
+                  className="h-12 w-full rounded-lg border border-slate-300 bg-white pl-11 pr-12 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:border-violet-400"
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 transition hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-violet-500 dark:hover:text-slate-200"
+                >
+                  {showPassword ? (
+                    <EyeOff aria-hidden="true" size={18} />
+                  ) : (
+                    <Eye aria-hidden="true" size={18} />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="flex h-12 w-full items-center justify-center rounded-lg bg-violet-600 px-4 text-sm font-semibold text-white transition hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+            >
+              Sign in
+            </button>
+          </form>
+
+          <div className="my-7 flex items-center gap-4">
+            <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+            <span className="text-xs font-medium uppercase tracking-wide text-slate-400">
+              Or continue with
+            </span>
+            <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => setNotice("Google sign-in is not connected yet.")}
+              className="flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-violet-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="size-5"
+              >
+                <path
+                  fill="#4285F4"
+                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.31v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.09Z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.15v2.84A11 11 0 0 0 12 23Z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.15a11 11 0 0 0 0 9.88l3.69-2.84Z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 5.37c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1a11 11 0 0 0-9.85 6.06l3.69 2.84C6.71 7.3 9.14 5.37 12 5.37Z"
+                />
+              </svg>
+              Google
+            </button>
+            <button
+              type="button"
+              onClick={() => setNotice("GitHub sign-in is not connected yet.")}
+              className="flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-violet-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="size-5 fill-current"
+              >
+                <path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.14.68-3.8-1.33-3.8-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 .1.76.1 2.1 1.59.97.17 1.64-.09 2.02-.36.1-.72.39-1.21.7-1.49-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.8 10.8 0 0 1 5.64 0c2.15-1.45 3.1-1.15 3.1-1.15.62 1.55.23 2.7.12 2.98.72.79 1.15 1.79 1.15 3.02 0 4.32-2.63 5.27-5.14 5.55.4.34.75 1.03.75 2.08v3.08c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z" />
+              </svg>
+              GitHub
+            </button>
+          </div>
+
+          <p
+            role="status"
+            aria-live="polite"
+            className={`mt-5 min-h-5 text-center text-sm ${
+              notice
+                ? "text-amber-700 dark:text-amber-300"
+                : "text-transparent"
+            }`}
+          >
+            {notice || " "}
+          </p>
+        </div>
+      </section>
+      
+    </div>
+  )
+}

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 180" role="img" aria-labelledby="title desc">
+  <title id="title">Task Flow</title>
+  <desc id="desc">Task Flow logo for dark backgrounds.</desc>
+  <defs>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22D3EE"/>
+      <stop offset=".48" stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#A855F7"/>
+    </linearGradient>
+    <linearGradient id="flow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#A855F7"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(12 18)">
+    <rect x="4" y="22" width="118" height="22" rx="11" fill="#3730A3"/>
+    <rect x="4" y="58" width="88" height="22" rx="11" fill="#4338CA"/>
+    <rect x="4" y="94" width="106" height="22" rx="11" fill="#4F46E5"/>
+    <path d="M80 69 L132 111 L226 18" fill="none" stroke="url(#mark)" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M175 103 C202 131 224 137 252 119 L286 96" fill="none" stroke="url(#flow)" stroke-width="20" stroke-linecap="round"/>
+    <circle cx="238" cy="18" r="14" fill="#22D3EE"/>
+    <circle cx="286" cy="96" r="12" fill="#A855F7"/>
+    <circle cx="252" cy="119" r="7" fill="#0B1020"/>
+  </g>
+  <text x="320" y="117" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="76" font-weight="750" letter-spacing="-4">
+    <tspan fill="#F8FAFC">task</tspan><tspan fill="url(#flow)"> flow</tspan>
+  </text>
+</svg>

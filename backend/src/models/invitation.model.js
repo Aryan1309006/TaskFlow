@@ -1,10 +1,10 @@
 const mongoose = require("mongoose");
 
-const invitationSchem = new mongoose.Schema(
+const invitationSchema = new mongoose.Schema(
   {
     workspace: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Workspace",
+      ref: "Workplace",
       required: true,
     },
     email: { type: String, required: true, lowercase: true, trim: true },
@@ -22,9 +22,8 @@ const invitationSchem = new mongoose.Schema(
     },
     expiresAt: { type: Date, required: true },
   },
-  { timestamps: true },
+  { timestamps: true }
 );
-
 
 module.exports = mongoose.model("Invitation", invitationSchema);
 

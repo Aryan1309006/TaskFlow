@@ -5,8 +5,8 @@ small teams. Its planned workflow lets users organize workspaces, projects, and
 tasks on a Kanban board, with collaboration and progress tracking.
 
 > **Project status:** this repository is an early scaffold. The frontend is a
-> React/Vite shell and the backend has an Express server and initial models;
-> the documented product features and API endpoints are not all implemented.
+> React/Vite shell and the backend includes the authentication and profile
+> endpoints below; other product features remain in progress.
 
 ## Technology
 
@@ -44,9 +44,45 @@ PORT=5000
 NODE_ENV=development
 MONGODB_URI=mongodb_connection_string
 JWT_SECRET=replace_with_a_long_random_secret
-JWT_EXPIRES_IN=1d
+JWT_EXPIRES_IN=15m
 CLIENT_URL=http://localhost:5173
+COOKIE_SAME_SITE=lax
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=your_smtp_username
+SMTP_PASSWORD=your_smtp_password
+SMTP_FROM=TaskFlow <no-reply@example.com>
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
 ```
+
+The backend uses SMTP to deliver password-reset links. Set these values in
+`backend/.env`; never commit SMTP or Cloudinary credentials. Refresh tokens
+are stored as hashes and rotated on `/api/auth/refresh`.
+Avatar uploads use Cloudinary. Create a Cloudinary account and set its cloud
+name, API key, and API secret in `backend/.env`; uploads return a service
+unavailable response until all three values are configured.
+
+### Authentication and profile endpoints
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| POST | `/api/auth/register` | Public | Create an account |
+| POST | `/api/auth/login` | Public | Return an access token and set a refresh cookie |
+| POST | `/api/auth/refresh` | Refresh cookie | Rotate the refresh token and return a new access token |
+| POST | `/api/auth/logout` | Authenticated | Revoke the current refresh session and clear its cookie |
+| GET | `/api/auth/me` | Authenticated | Return the current profile |
+| POST | `/api/auth/forgot-password` | Public | Request a reset link without revealing account existence |
+| POST | `/api/auth/reset-password/:token` | Public token | Consume a one-time reset token and change the password |
+| PATCH | `/api/users/me` | Authenticated | Update the profile name or avatar |
+| POST | `/api/users/me/avatar` | Authenticated | Upload a JPEG, PNG, or WebP avatar (multipart field `avatar`, max 5 MB) |
+| PATCH | `/api/users/me/password` | Authenticated | Change password after verifying the current password |
+
+Authenticated routes accept `Authorization: Bearer <accessToken>`. For
+cross-site deployments, set `COOKIE_SAME_SITE=none` and serve the API over
+HTTPS; the refresh cookie is HttpOnly.
 
 ### Run the applications
 

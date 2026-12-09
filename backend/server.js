@@ -1,13 +1,13 @@
-const app = require("./app");
-
 const dotenv = require("dotenv");
 dotenv.config();
+const app = require("./app");
+
 const connectToDB = require("./src/config/db");
-const PORT = process.env.PORT||5000;
+const PORT = process.env.PORT || 5000;
 const startServer = async () => {
   try {
     await connectToDB();
-    app.listen(PORT, (PORT) => {
+    app.listen(PORT, () => {
       console.log(`Server is running on port ${PORT}`);
     });
   } catch (error) {
@@ -16,4 +16,4 @@ const startServer = async () => {
   }
 };
 
-startServer()
+startServer();

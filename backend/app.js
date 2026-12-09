@@ -1,35 +1,34 @@
 const express = require("express");
 const app = express();
 const cookieParser = require("cookie-parser");
-const cors = require("cors");
+const { cors } = require("./src/config/cors");
 const helmet = require("helmet");
 const rateLimiter = require("express-rate-limit");
-app.use(
-  cors({
-    origin: process.env.CLIENT_URL,
-    credentials: true,
-    methods: ["GET", "POSE", "PUT", "PATCH", "DELETE"],
-  }),
-);
+app.use(cors);
 const limiter = rateLimiter({
   windowMs: 15 * 60 * 1000,
   limit: 100,
-  message: "Too many requists",
+  message: "Too many requests.",
 });
 
 app.use(cookieParser());
 app.use(
   helmet({
     contentSecurityPolicy: {
-      directves: {
-        defaultSec: ["'self'"],
+      directives: {
+        defaultSrc: ["'self'"],
         scriptSrc: ["'self'"],
+        imgSrc: ["'self'", "https://res.cloudinary.com"],
       },
     },
-  }),
+  })
 );
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.use("/api/auth", limiter, require("./src/routes/auth.routes"));
+app.use("/api/users", require("./src/routes/user.routes"));
+app.use(require("./src/utils/errorHandler"));
 
 module.exports = app;

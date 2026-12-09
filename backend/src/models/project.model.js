@@ -6,7 +6,7 @@ const projectSchema = new mongoose.Schema(
     description: { type: String, maxlength: 2000, default: "" },
     workspace: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Workspace",
+      ref: "Workplace",
       required: true,
     },
     owner: {
@@ -20,17 +20,23 @@ const projectSchema = new mongoose.Schema(
       default: "planning",
     },
   },
-  { timestamps: true },
+  { timestamps: true }
 );
 
 const projectMemberSchema = new mongoose.Schema(
   {
-    project: { type: mongoose.Schema.Types.ObjectId, ref: "Project", required: true },
+    project: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Project",
+      required: true,
+    },
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     role: { type: String, enum: ["manager", "member"], default: "member" },
   },
-  { timestamps: true },
+  { timestamps: true }
 );
+
+projectMemberSchema.index({ project: 1, user: 1 }, { unique: true });
 
 const ProjectMember = mongoose.model("ProjectMember", projectMemberSchema);
 

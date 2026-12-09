@@ -1,6 +1,6 @@
 const asyncHandler = (handler) => (req, res, next) =>
   Promise.resolve()
     .then(() => handler(req, res, next))
-    .catch(next)
+    .catch(next);
 
-module.exports = asyncHandler
+module.exports = asyncHandler;
