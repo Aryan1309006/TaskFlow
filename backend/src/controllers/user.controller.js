@@ -6,11 +6,21 @@ const { updateProfile, changePassword } = require("../services/user.service");
 const { cloudinary, isCloudinaryConfigured } = require("../config/cloudinary");
 const { createError } = require("../services/auth.service");
 
+/**
+ * PATCH /me
+ * Updates allowed profile fields (name and/or avatar) for req.user.
+ * The user service validates the payload and returns a public user object.
+ */
 const patchMe = asyncHandler(async (req, res) => {
   const user = await updateProfile(req.user._id, req.body || {});
   res.status(200).json(new ApiResponse(200, { user }, "Profile updated."));
 });
 
+/**
+ * PATCH /me/password
+ * Changes the authenticated user's password using req.body credentials.
+ * Existing refresh sessions are revoked and the refresh cookie is cleared.
+ */
 const patchPassword = asyncHandler(async (req, res) => {
   const user = await changePassword(req.user._id, req.body || {});
   clearRefreshCookie(res);
@@ -21,6 +31,12 @@ const patchPassword = asyncHandler(async (req, res) => {
     );
 });
 
+/**
+ * POST /me/avatar
+ * Requires Cloudinary configuration and one uploaded image in req.file.
+ * Streams the image to Cloudinary, then saves the returned secure URL as avatar.
+ * Failures are reported through the API error middleware.
+ */
 const uploadMyAvatar = asyncHandler(async (req, res) => {
   if (!isCloudinaryConfigured) {
     throw createError(503, "Avatar uploads are not configured.");

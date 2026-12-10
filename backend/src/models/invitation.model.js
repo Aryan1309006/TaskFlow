@@ -17,7 +17,7 @@ const invitationSchema = new mongoose.Schema(
     tokenHash: { type: String, required: true, select: false },
     status: {
       type: String,
-      enum: ["pending", "accepted", "revoked", "expired"],
+      enum: ["pending", "accepted", "revoked", "expired", "declined"],
       default: "pending",
     },
     expiresAt: { type: Date, required: true },

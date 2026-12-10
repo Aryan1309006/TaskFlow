@@ -7,14 +7,25 @@ const { sendPasswordResetEmail } = require("./email.service");
 const REFRESH_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
 
+/**
+ * Creates an HTTP-compatible application error with a status code.
+ * @param {number} statusCode HTTP status to expose to the API error handler.
+ * @param {string} message Safe, user-facing error description.
+ * @returns {Error} Error instance with a statusCode property.
+ */
 const createError = (statusCode, message) => {
   const error = new Error(message);
   error.statusCode = statusCode;
   return error;
 };
 
+/** Normalizes an email by trimming whitespace and converting it to lowercase. */
 const normalizeEmail = (email) => email.trim().toLowerCase();
 
+/**
+ * Validates an email input for both registration and login flows.
+ * Throws a 400 application error when the value is absent or malformed.
+ */
 const validateEmail = (email) => {
   if (
     typeof email !== "string" ||
@@ -25,6 +36,10 @@ const validateEmail = (email) => {
   }
 };
 
+/**
+ * Enforces the supported password length rules before hashing or persistence.
+ * bcrypt-compatible input is limited to 72 UTF-8 bytes.
+ */
 const validatePassword = (password) => {
   if (
     typeof password !== "string" ||
@@ -35,11 +50,17 @@ const validatePassword = (password) => {
   }
 };
 
+/** Converts a raw opaque token into a one-way SHA-256 token hash. */
 const hashToken = (token) =>
   crypto.createHash("sha256").update(token).digest("hex");
 
+/** Generates a cryptographically random URL-safe opaque token. */
 const createOpaqueToken = () => crypto.randomBytes(32).toString("base64url");
 
+/**
+ * Converts a Mongoose document or plain object into an API-safe public user.
+ * Security-sensitive password and reset-token fields are removed.
+ */
 const toPublicUser = (user) => {
   const publicUser = user.toObject ? user.toObject() : { ...user };
   delete publicUser.passwordhash;
@@ -49,6 +70,12 @@ const toPublicUser = (user) => {
   return publicUser;
 };
 
+/**
+ * Registers a user account.
+ * @param {{name?: string, email?: string, password?: string}} accountData
+ * @returns {Promise<Object>} Newly created user with sensitive fields removed.
+ * @throws {Error} 400 for invalid fields; 409 for duplicate email.
+ */
 const registerUser = async ({ name, email, password } = {}) => {
   if (
     typeof name !== "string" ||
@@ -75,6 +102,11 @@ const registerUser = async ({ name, email, password } = {}) => {
   }
 };
 
+/**
+ * Authenticates a user by normalized email and bcrypt password comparison.
+ * @returns {Promise<Object>} Public user representation.
+ * @throws {Error} 400 for missing/invalid input; 401 for bad credentials.
+ */
 const loginUser = async ({ email, password } = {}) => {
   validateEmail(email);
   if (typeof password !== "string" || password.length === 0) {
@@ -90,6 +122,10 @@ const loginUser = async ({ email, password } = {}) => {
   return toPublicUser(user);
 };
 
+/**
+ * Creates a 30-day refresh-session record and returns its raw opaque token.
+ * Only the token hash is stored in MongoDB.
+ */
 const createRefreshSession = async (userId) => {
   const refreshToken = createOpaqueToken();
   await RefreshSession.create({
@@ -100,6 +136,13 @@ const createRefreshSession = async (userId) => {
   return refreshToken;
 };
 
+/**
+ * Rotates a valid refresh token into a new token and 30-day expiry.
+ * Looks up only active sessions, populates the associated public user, and
+ * replaces the stored hash atomically.
+ * @returns {Promise<{user: Object, refreshToken: string}>}
+ * @throws {Error} 401 when the refresh token is missing, invalid, or expired.
+ */
 const rotateRefreshSession = async (refreshToken) => {
   if (typeof refreshToken !== "string" || !refreshToken) {
     throw createError(401, "Refresh token is required.");
@@ -129,16 +172,26 @@ const rotateRefreshSession = async (refreshToken) => {
   return { user: toPublicUser(session.user), refreshToken: nextRefreshToken };
 };
 
+/**
+ * Revokes one refresh-session row identified by an opaque cookie token.
+ * Missing or malformed tokens are treated as a no-op.
+ */
 const revokeRefreshSession = async (refreshToken) => {
   if (typeof refreshToken === "string" && refreshToken) {
     await RefreshSession.deleteOne({ tokenHash: hashToken(refreshToken) });
   }
 };
 
+/** Revokes every refresh session associated with a user ID. */
 const revokeUserRefreshSessions = async (userId) => {
   await RefreshSession.deleteMany({ user: userId });
 };
 
+/**
+ * Starts a password reset by storing a hashed, one-hour token.
+ * Unknown emails and delivery failures do not reveal account existence.
+ * Delivery failures clear the stored token when cleanup succeeds.
+ */
 const requestPasswordReset = async ({ email } = {}) => {
   validateEmail(email);
 
@@ -177,6 +230,12 @@ const requestPasswordReset = async ({ email } = {}) => {
   }
 };
 
+/**
+ * Completes a password reset using a valid unexpired opaque token.
+ * Hashes the new password, updates password-change metadata, unsets reset
+ * fields, and revokes all existing refresh sessions.
+ * @throws {Error} 400 for a bad token or invalid password.
+ */
 const resetPassword = async (token, password) => {
   if (typeof token !== "string" || !token) {
     throw createError(400, "Reset token is invalid or expired.");
