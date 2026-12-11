@@ -51,7 +51,7 @@ const listWorkspaces = asyncHandler(async (req, res) => {
  */
 const getWorkspace = asyncHandler(async (req, res) => {
   const workspaceId = req.params.workspaceId;
-  const workspace = await getWorkspaceService(workspaceId, req.user._id);
+  const workspace = await getWorkspaceService(workspaceId, req.user?._id);
   res
     .status(200)
     .json(new ApiResponse(200, workspace, "Workspace retrieved successfully"));

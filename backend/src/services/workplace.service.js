@@ -1,5 +1,13 @@
 const crypto = require("crypto");
-const { Workplace, WorkplaceMember } = require("../models/workplace.model");
+const mongoose = require("mongoose");
+const {
+  Workplace,
+  WorkplaceMember,
+  WORKPLACE_ICONS,
+  WORKPLACE_COLORS,
+  WORKPLACE_VISIBILITIES,
+  WORKPLACE_STATUSES,
+} = require("../models/workplace.model");
 const User = require("../models/user.model");
 const Invitation = require("../models/invitation.model");
 const { sendInvitationEmail } = require("./email.service");
@@ -9,6 +17,29 @@ const createError = (statusCode, message) => {
   const error = new Error(message);
   error.statusCode = statusCode;
   return error;
+};
+
+/**
+ * Validates route/model identifiers before Mongoose receives them.
+ * @param {string} id Identifier from a route parameter.
+ * @param {string} label Developer-facing name used in the error message.
+ * @throws {Error} 400 when the identifier is not a valid MongoDB ObjectId.
+ */
+const requireObjectId = (id, label) => {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw createError(400, `A valid ${label} is required`);
+  }
+};
+
+/** Validates the email format used by workspace invitations. */
+const validateInvitationEmail = (email) => {
+  if (
+    typeof email !== "string" ||
+    email.length > 50 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  ) {
+    throw createError(400, "A valid email address is required");
+  }
 };
 
 /** Loads a user or throws 404 when it does not exist. */
@@ -62,6 +93,7 @@ const requireRole = async (workspaceId, userId, allowedRoles) => {
  * @throws {Error} 400 for invalid input; 403 at the workspace limit; 404 for missing user; 409 for duplicate name.
  */
 const createWorkspace = async (userId, workspaceData = {}) => {
+  requireObjectId(userId, "user ID");
   await requireUser(userId);
 
   if (
@@ -70,6 +102,21 @@ const createWorkspace = async (userId, workspaceData = {}) => {
     Array.isArray(workspaceData)
   ) {
     throw createError(400, "A workspace object is required");
+  }
+
+  const allowedFields = new Set([
+    "name",
+    "description",
+    "icon",
+    "color",
+    "visibility",
+    "status",
+  ]);
+  const unknownFields = Object.keys(workspaceData).filter(
+    (field) => !allowedFields.has(field)
+  );
+  if (unknownFields.length > 0) {
+    throw createError(400, `Unsupported workspace field: ${unknownFields[0]}`);
   }
 
   if (typeof workspaceData.name !== "string" || !workspaceData.name.trim()) {
@@ -82,14 +129,52 @@ const createWorkspace = async (userId, workspaceData = {}) => {
   }
 
   const name = workspaceData.name.trim();
+  if (name.length > 100) {
+    throw createError(400, "Workspace name must be 100 characters or fewer");
+  }
   const existingWorkspace = await Workplace.findOne({ name, owner: userId });
   if (existingWorkspace) {
     throw createError(409, "Workspace already exists");
   }
 
+  const description = workspaceData.description ?? "";
+  if (typeof description !== "string") {
+    throw createError(400, "Workspace description must be a string");
+  }
+  if (description.length > 500) {
+    throw createError(
+      400,
+      "Workspace description must be 500 characters or fewer"
+    );
+  }
+
+  const icon = workspaceData.icon ?? "briefcase";
+  if (!WORKPLACE_ICONS.includes(icon)) {
+    throw createError(400, "A valid workspace icon is required");
+  }
+
+  const color = workspaceData.color ?? "#6D4AFF";
+  if (!WORKPLACE_COLORS.includes(color)) {
+    throw createError(400, "A valid workspace color is required");
+  }
+
+  const visibility = workspaceData.visibility ?? "private";
+  if (!WORKPLACE_VISIBILITIES.includes(visibility)) {
+    throw createError(400, "Workspace visibility must be private or public");
+  }
+
+  const status = workspaceData.status ?? "active";
+  if (!WORKPLACE_STATUSES.includes(status)) {
+    throw createError(400, "Workspace status must be active or inactive");
+  }
+
   const workspace = await Workplace.create({
     name,
-    description: workspaceData.description?.trim() || "",
+    description: description.trim(),
+    icon,
+    color,
+    visibility,
+    status,
     owner: userId,
   });
 
@@ -107,6 +192,7 @@ const createWorkspace = async (userId, workspaceData = {}) => {
  * Results are ordered by membership creation time, most recent first.
  */
 const listWorkspaces = async (userId) => {
+  requireObjectId(userId, "user ID");
   await requireUser(userId);
 
   const memberships = await WorkplaceMember.find({ user: userId })
@@ -123,8 +209,24 @@ const listWorkspaces = async (userId) => {
  * @throws {Error} 403 for non-members; 404 for missing workspace.
  */
 const getWorkspace = async (workspaceId, userId) => {
+  requireObjectId(workspaceId, "workspace ID");
   const workspace = await requireWorkspace(workspaceId);
-  await checkMembership(workspaceId, userId);
+
+  if (!userId) {
+    if (workspace.visibility === "public") {
+      return workspace;
+    }
+    throw createError(404, "Workspace not found");
+  }
+
+  requireObjectId(userId, "user ID");
+  const membership = await WorkplaceMember.findOne({
+    workspace: workspaceId,
+    user: userId,
+  });
+  if (!membership && workspace.visibility !== "public") {
+    throw createError(403, "You are not a member of this workspace");
+  }
   return workspace;
 };
 
@@ -135,6 +237,8 @@ const getWorkspace = async (workspaceId, userId) => {
  * @returns {Promise<Object>} Updated Workplace document.
  */
 const updateWorkspace = async (workspaceId, userId, workspaceData = {}) => {
+  requireObjectId(workspaceId, "workspace ID");
+  requireObjectId(userId, "user ID");
   if (
     !workspaceData ||
     typeof workspaceData !== "object" ||
@@ -145,6 +249,21 @@ const updateWorkspace = async (workspaceId, userId, workspaceData = {}) => {
 
   const workspace = await requireWorkspace(workspaceId);
   await requireRole(workspaceId, userId, ["admin"]);
+
+  const allowedFields = new Set([
+    "name",
+    "description",
+    "icon",
+    "color",
+    "visibility",
+    "status",
+  ]);
+  const unknownFields = Object.keys(workspaceData).filter(
+    (field) => !allowedFields.has(field)
+  );
+  if (unknownFields.length > 0) {
+    throw createError(400, `Unsupported workspace field: ${unknownFields[0]}`);
+  }
 
   const updates = {};
 
@@ -171,8 +290,36 @@ const updateWorkspace = async (workspaceId, userId, workspaceData = {}) => {
     updates.description = workspaceData.description.trim();
   }
 
+  if (Object.prototype.hasOwnProperty.call(workspaceData, "icon")) {
+    if (!WORKPLACE_ICONS.includes(workspaceData.icon)) {
+      throw createError(400, "A valid workspace icon is required");
+    }
+    updates.icon = workspaceData.icon;
+  }
+
+  if (Object.prototype.hasOwnProperty.call(workspaceData, "color")) {
+    if (!WORKPLACE_COLORS.includes(workspaceData.color)) {
+      throw createError(400, "A valid workspace color is required");
+    }
+    updates.color = workspaceData.color;
+  }
+
+  if (Object.prototype.hasOwnProperty.call(workspaceData, "visibility")) {
+    if (!WORKPLACE_VISIBILITIES.includes(workspaceData.visibility)) {
+      throw createError(400, "Workspace visibility must be private or public");
+    }
+    updates.visibility = workspaceData.visibility;
+  }
+
+  if (Object.prototype.hasOwnProperty.call(workspaceData, "status")) {
+    if (!WORKPLACE_STATUSES.includes(workspaceData.status)) {
+      throw createError(400, "Workspace status must be active or inactive");
+    }
+    updates.status = workspaceData.status;
+  }
+
   if (Object.keys(updates).length === 0) {
-    throw createError(400, "Provide a name or description to update");
+    throw createError(400, "Provide a workspace field to update");
   }
 
   workspace.set(updates);
@@ -186,6 +333,8 @@ const updateWorkspace = async (workspaceId, userId, workspaceData = {}) => {
  * @returns {Promise<Object>} Deleted Workplace document.
  */
 const deleteWorkspace = async (workspaceId, userId) => {
+  requireObjectId(workspaceId, "workspace ID");
+  requireObjectId(userId, "user ID");
   await requireUser(userId);
   const workspace = await requireWorkspace(workspaceId);
   const membership = await WorkplaceMember.findOne({
@@ -210,6 +359,8 @@ const deleteWorkspace = async (workspaceId, userId) => {
  * Users are populated with name, email, and avatar; results are oldest first.
  */
 const listWorkspaceMembers = async (workspaceId, userId) => {
+  requireObjectId(workspaceId, "workspace ID");
+  requireObjectId(userId, "user ID");
   await requireUser(userId);
   await requireWorkspace(workspaceId);
   await checkMembership(workspaceId, userId);
@@ -226,6 +377,9 @@ const listWorkspaceMembers = async (workspaceId, userId) => {
  * @returns {Promise<Object>} Updated WorkplaceMember document.
  */
 const updateMembersRole = async (workspaceId, requesterId, memberId, role) => {
+  requireObjectId(workspaceId, "workspace ID");
+  requireObjectId(requesterId, "requester ID");
+  requireObjectId(memberId, "member ID");
   await requireUser(requesterId);
   await requireUser(memberId);
   const workspace = await requireWorkspace(workspaceId);
@@ -258,6 +412,9 @@ const updateMembersRole = async (workspaceId, requesterId, memberId, role) => {
  * @returns {Promise<Object>} Removed membership document.
  */
 const removeWorkspaceMember = async (workspaceId, requesterId, memberId) => {
+  requireObjectId(workspaceId, "workspace ID");
+  requireObjectId(requesterId, "requester ID");
+  requireObjectId(memberId, "member ID");
   await requireUser(requesterId);
   await requireUser(memberId);
   const workspace = await requireWorkspace(workspaceId);
@@ -292,6 +449,8 @@ const inviteWorkspaceMember = async (
   hostId,
   invitationData = {}
 ) => {
+  requireObjectId(workspaceId, "workspace ID");
+  requireObjectId(hostId, "host ID");
   await requireUser(hostId);
   const workspace = await requireWorkspace(workspaceId);
   await requireRole(workspaceId, hostId, ["admin", "manager"]);
@@ -302,9 +461,7 @@ const inviteWorkspaceMember = async (
       : "";
   const role = invitationData.role || "member";
 
-  if (!email) {
-    throw createError(400, "A valid email address is required");
-  }
+  validateInvitationEmail(email);
   if (!["manager", "member"].includes(role)) {
     throw createError(400, "A valid invitation role is required");
   }
@@ -371,13 +528,15 @@ const hashInvitationToken = (token) =>
  * @returns {Promise<{invitation: Object, user: Object}>}
  */
 const findActiveInvitation = async (token, userId) => {
-  if (typeof token !== "string" || !token.trim()) {
+  const normalizedToken = typeof token === "string" ? token.trim() : "";
+  if (!normalizedToken) {
     throw createError(400, "A valid invitation token is required");
   }
 
+  requireObjectId(userId, "user ID");
   const user = await requireUser(userId);
   const invitation = await Invitation.findOne({
-    tokenHash: hashInvitationToken(token),
+    tokenHash: hashInvitationToken(normalizedToken),
     status: "pending",
   })
     .select("+tokenHash")

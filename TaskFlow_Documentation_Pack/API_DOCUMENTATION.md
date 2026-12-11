@@ -69,20 +69,44 @@ Do not expose private user fields in search results.
 |---|---|---|---|
 | POST | `/workspaces` | Create workspace | Authenticated |
 | GET | `/workspaces` | List current user's workspaces | Authenticated |
-| GET | `/workspaces/:workspaceId` | Workspace details | Member |
-| PATCH | `/workspaces/:workspaceId` | Update workspace | Owner/admin |
+| GET | `/workspaces/:workspaceId` | Workspace details | Public details or member |
+| PATCH | `/workspaces/:workspaceId` | Update workspace | Workspace admin |
 | DELETE | `/workspaces/:workspaceId` | Archive/delete workspace | Owner |
 | GET | `/workspaces/:workspaceId/members` | List members | Member |
-| POST | `/workspaces/:workspaceId/invitations` | Invite member | Owner/admin |
+| POST | `/workspaces/:workspaceId/invitations` | Invite member | Admin/manager |
 | PATCH | `/workspaces/:workspaceId/members/:userId` | Change role | Owner/admin |
 | DELETE | `/workspaces/:workspaceId/members/:userId` | Remove member | Owner/admin |
 
 Create workspace body:
 ```json
-{ "name": "Capstone Team", "description": "Week 4 project" }
+{
+  "name": "Capstone Team",
+  "description": "Week 4 project",
+  "icon": "briefcase",
+  "color": "#6D4AFF",
+  "visibility": "private",
+  "status": "active"
+}
 ```
 
-## 7. Project Endpoints
+Workspace icons: `briefcase`, `users`, `rocket`, `code`, `palette`, or
+`building`. Colors: `#6D4AFF`, `#3B82F6`, `#22C55E`, or `#F97316`.
+Visibility is `private` or `public`; public workspaces expose their details
+only, while membership is still required to collaborate. Status is `active` or
+`inactive`.
+
+## 7. Invitation Endpoints
+| Method | Endpoint | Purpose | Access |
+|---|---|---|---|
+| GET | `/invitations/:token` | Validate a pending invitation for the signed-in invitee | Authenticated invitee |
+| POST | `/invitations/:token/accept` | Accept an invitation and join its workspace | Authenticated invitee |
+| POST | `/invitations/:token/decline` | Decline an invitation | Authenticated invitee |
+
+Invitation creation remains a workspace-scoped operation at
+`POST /workspaces/:workspaceId/invitations`. Invitations expire after 24 hours;
+the invitee must be signed in with the email address the invitation was sent to.
+
+## 8. Project Endpoints
 | Method | Endpoint | Purpose | Access |
 |---|---|---|---|
 | POST | `/workspaces/:workspaceId/projects` | Create project | Workspace member |
@@ -94,6 +118,11 @@ Create workspace body:
 | POST | `/projects/:projectId/members` | Add project member | Owner/admin/lead |
 | DELETE | `/projects/:projectId/members/:userId` | Remove project member | Owner/admin/lead |
 
+Add project member body:
+```json
+{ "userId": "USER_OBJECT_ID", "role": "member" }
+```
+
 Create project body:
 ```json
 {
@@ -103,7 +132,10 @@ Create project body:
 }
 ```
 
-## 8. Task Endpoints
+Projects can optionally include a status: `planning` (default), `active`,
+`on-hold`, `completed`, or `archived`.
+
+## 9. Task Endpoints
 | Method | Endpoint | Purpose |
 |---|---|---|
 | POST | `/projects/:projectId/tasks` | Create task |
@@ -144,7 +176,7 @@ List tasks query parameters:
 Example:
 `GET /projects/:projectId/tasks?status=todo&priority=high&page=1&limit=20`
 
-## 9. Comment Endpoints
+## 10. Comment Endpoints
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/projects/:projectId/tasks/:taskId/comments` | List comments |
@@ -157,7 +189,7 @@ Body:
 { "body": "I have started implementing this task." }
 ```
 
-## 10. Activity and Notification Endpoints
+## 11. Activity and Notification Endpoints
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/workspaces/:workspaceId/activities` | Workspace activity |
@@ -168,14 +200,14 @@ Body:
 
 Treat these as P1/P2 features.
 
-## 11. Dashboard and Health
+## 12. Dashboard and Health
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/dashboard/summary` | User's workspace/project/task summary |
 | GET | `/projects/:projectId/analytics` | Project progress metrics |
 | GET | `/health` | API health check |
 
-## 12. Status Codes
+## 13. Status Codes
 | Code | Meaning |
 |---|---|
 | 200 | Successful read/update |
@@ -190,7 +222,7 @@ Treat these as P1/P2 features.
 | 429 | Rate limit exceeded |
 | 500 | Unexpected server error |
 
-## 13. Validation Rules
+## 14. Validation Rules
 - Validate ObjectId parameters before database queries.
 - Trim names and titles.
 - Enforce reasonable maximum lengths.
@@ -199,7 +231,7 @@ Treat these as P1/P2 features.
 - Validate pagination bounds.
 - Reject unknown or immutable fields such as `createdBy`, `owner`, and server-managed timestamps from ordinary update bodies.
 
-## 14. Authorization Rules
+## 15. Authorization Rules
 - Authenticate before accessing private routes.
 - Verify workspace membership before workspace resources.
 - Verify project membership or inherited workspace access before project resources.
@@ -207,7 +239,7 @@ Treat these as P1/P2 features.
 - Validate that an assignee is a valid member of the project/workspace.
 - Do not trust role values sent by the frontend.
 
-## 15. Example cURL
+## 16. Example cURL
 ```bash
 curl -X POST http://localhost:5000/api/projects/PROJECT_ID/tasks \
   -H "Content-Type: application/json" \
@@ -215,7 +247,7 @@ curl -X POST http://localhost:5000/api/projects/PROJECT_ID/tasks \
   -d '{"title":"Build dashboard","status":"todo","priority":"medium"}'
 ```
 
-## 16. Recommended Build Order
+## 17. Recommended Build Order
 1. Health and auth.
 2. User profile.
 3. Workspace CRUD and membership checks.

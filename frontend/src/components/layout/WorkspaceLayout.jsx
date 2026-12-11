@@ -1,4 +1,5 @@
 import { Outlet } from "react-router-dom";
+import Footer from "../Footer";
 import Navbar from "./Navbar";
 import Sidebar from "./Sidebar";
 
@@ -10,9 +11,10 @@ const WorkspaceLayout = ({ theme, onToggleTheme }) => {
       <main className="flex min-w-0 flex-1 flex-col">
         <Navbar theme={theme} onToggleTheme={onToggleTheme} />
 
-        <section className="flex-1 p-4 sm:p-6 lg:p-8">
+        <section className="flex-1">
           <Outlet />
         </section>
+        <Footer />
       </main>
     </div>
   );

@@ -8,15 +8,7 @@ const createUnauthorizedError = () => {
   return error;
 };
 
-const verifyJWT = asyncHandler(async (req, res, next) => {
-  const token =
-    req.cookies?.accessToken ||
-    req.header("Authorization")?.replace(/^Bearer\s+/i, "");
-
-  if (!token) {
-    throw createUnauthorizedError();
-  }
-
+const getAuthenticatedUser = async (token) => {
   const secret = process.env.JWT_SECRET || process.env.ACCESS_TOKEN_SECRET;
   if (!secret) {
     throw new Error("Set JWT_SECRET before verifying access tokens.");
@@ -51,8 +43,28 @@ const verifyJWT = asyncHandler(async (req, res, next) => {
     throw createUnauthorizedError();
   }
 
-  req.user = user;
+  return user;
+};
+
+const getRequestToken = (req) =>
+  req.cookies?.accessToken ||
+  req.header("Authorization")?.replace(/^Bearer\s+/i, "");
+
+const verifyJWT = asyncHandler(async (req, res, next) => {
+  const token = getRequestToken(req);
+  if (!token) {
+    throw createUnauthorizedError();
+  }
+
+  req.user = await getAuthenticatedUser(token);
+  next();
+});
+
+const verifyOptionalJWT = asyncHandler(async (req, res, next) => {
+  const token = getRequestToken(req);
+  req.user = token ? await getAuthenticatedUser(token) : null;
   next();
 });
 
 module.exports = verifyJWT;
+module.exports.verifyOptionalJWT = verifyOptionalJWT;

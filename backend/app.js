@@ -29,7 +29,11 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use("/api/auth", limiter, require("./src/routes/auth.routes"));
 app.use("/api/users", require("./src/routes/user.routes"));
-app.use("/api", require("./src/routes/workspaces.routes"));
+app.use("/api/workspaces", require("./src/routes/workplace.routes"));
+app.use("/api/workspaces", require("./src/routes/workspaceProjects.routes"));
+app.use("/api/projects", require("./src/routes/projects.routes"));
+
+app.use("/api/invitations", require("./src/routes/invitations.routes"));
 app.use(require("./src/utils/errorHandler"));
 
 module.exports = app;

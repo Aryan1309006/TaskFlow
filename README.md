@@ -84,6 +84,37 @@ Authenticated routes accept `Authorization: Bearer <accessToken>`. For
 cross-site deployments, set `COOKIE_SAME_SITE=none` and serve the API over
 HTTPS; the refresh cookie is HttpOnly.
 
+### Workspace invitations
+
+Workspace invitation endpoints require an authenticated access token. A
+workspace admin or manager can invite an email address with an optional role
+(`member` by default; `manager` is also allowed):
+
+```http
+POST /api/workspaces/:workspaceId/invitations
+Authorization: Bearer <accessToken>
+Content-Type: application/json
+
+{
+  "email": "teammate@example.com",
+  "role": "member"
+}
+```
+
+The invitation email contains a link to `/invitations/:token`. The invitee must
+sign in with an account whose email matches the invitation before using the
+authenticated invitation endpoints:
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/invitations/:token` | Validate the invitation and return its workspace, role, email, and expiry |
+| POST | `/api/invitations/:token/accept` | Add the authenticated invitee to the workspace |
+| POST | `/api/invitations/:token/decline` | Decline the invitation |
+
+Invitation tokens expire after 24 hours. Only a SHA-256 hash of each token is
+stored in the database; the raw token is used only in the invitation email.
+Expired, declined, or accepted invitations can no longer be used.
+
 ### Run the applications
 
 Start each process in a separate terminal:

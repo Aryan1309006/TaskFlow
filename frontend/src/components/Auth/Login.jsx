@@ -1,17 +1,44 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import logoLight from "../../assets/logo/task-flow-light.svg";
 import logoDark from "../../assets/logo/task-flow-dark.svg";
 import ThemeToggle from "../ThemeToggle";
 import aside from "../../assets/auth/taskflow_workspace_panel.svg";
+import { ACCESS_TOKEN_STORAGE_KEY, apiRequest, readApiResponse } from "../../services/api";
 
 export const Login = ({ theme, onToggleTheme }) => {
+  const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [notice, setNotice] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    setNotice("Sign-in is not connected yet.");
+    setIsSubmitting(true);
+    setNotice("");
+
+    const formData = new FormData(event.currentTarget);
+    try {
+      const response = await apiRequest("/auth/login", {
+        method: "POST",
+        body: JSON.stringify({
+          email: formData.get("email"),
+          password: formData.get("password"),
+        }),
+      });
+      const payload = await readApiResponse(response);
+      const accessToken = payload.data?.accessToken;
+      if (!accessToken) {
+        throw new Error("The sign-in response did not include an access token.");
+      }
+      window.sessionStorage.setItem(ACCESS_TOKEN_STORAGE_KEY, accessToken);
+      navigate("/workspace/overview");
+    } catch (error) {
+      setNotice(error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -125,9 +152,10 @@ export const Login = ({ theme, onToggleTheme }) => {
 
             <button
               type="submit"
+              disabled={isSubmitting}
               className="flex h-12 w-full items-center justify-center rounded-lg bg-violet-600 px-4 text-sm font-semibold text-white transition hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
             >
-              Sign in
+              {isSubmitting ? "Signing in..." : "Sign in"}
             </button>
           </form>
 

@@ -1,10 +1,20 @@
 import { useLayoutEffect, useState } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router-dom";
 import Footer from "./components/Footer";
 import HomePage from "./components/home/HomePage";
 import WorkspaceLayout from "./components/layout/WorkspaceLayout";
 import { Login } from "./components/Auth/Login";
 import { Register } from "./components/Auth/Register";
+import Dashboard from "./components/Dashboard/Dashboard";
+import WorkplaceForm from "./components/workplace/WorkplaceForm";
+import Workplace from "./components/workplace/Workplace";
+import Workspaces from "./components/workplace/Workspaces";
 
 const WorkspacePage = ({ title }) => (
   <div>
@@ -16,6 +26,11 @@ const WorkspacePage = ({ title }) => (
     </p>
   </div>
 );
+
+const AppFooter = () => {
+  const { pathname } = useLocation();
+  return pathname.startsWith("/workspace") ? null : <Footer />;
+};
 
 const App = () => {
   const [theme, setTheme] = useState(() =>
@@ -43,6 +58,7 @@ const App = () => {
           path="/login"
           element={<Login theme={theme} onToggleTheme={toggleTheme} />}
         />
+        <Route path="/workspaces/new" element={<Navigate to="/workspace/new" replace />} />
 
          <Route
           path="/register"
@@ -55,7 +71,10 @@ const App = () => {
             <WorkspaceLayout theme={theme} onToggleTheme={toggleTheme} />
           }
         >
-          <Route index element={<Navigate to="overview" replace />} />
+          <Route index element={<Dashboard />} />
+          <Route path="workspaces" element={<Workspaces />} />
+          <Route path=":workspaceId" element={<Workplace />} />
+          <Route path="new" element={<WorkplaceForm />} />
           <Route
             path="overview"
             element={<WorkspacePage title="Overview" />}
@@ -64,9 +83,10 @@ const App = () => {
           <Route path="projects" element={<WorkspacePage title="Projects" />} />
           <Route path="team" element={<WorkspacePage title="Team" />} />
           <Route path="settings" element={<WorkspacePage title="Settings" />} />
+          <Route path="profile" element={<WorkspacePage title="Profile" />} />
         </Route>
       </Routes>
-      <Footer />
+      <AppFooter />
     </BrowserRouter>
   );
 };

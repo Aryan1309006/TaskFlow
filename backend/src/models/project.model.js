@@ -19,6 +19,7 @@ const projectSchema = new mongoose.Schema(
       enum: ["planning", "active", "on-hold", "completed", "archived"],
       default: "planning",
     },
+    dueDate: { type: Date },
   },
   { timestamps: true }
 );
