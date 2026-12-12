@@ -41,6 +41,13 @@ const activitySchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+commentSchema.index({ task: 1, createdAt: -1 });
+notificationSchema.index({ recipient: 1, createdAt: -1 });
+notificationSchema.index({ recipient: 1, isRead: 1 });
+activitySchema.index({ project: 1, createdAt: -1 });
+activitySchema.index({ workspace: 1, createdAt: -1 });
+
 const Comment = mongoose.model("Comment", commentSchema);
 
 const Notification = mongoose.model("Notification", notificationSchema);

@@ -37,6 +37,7 @@ const taskSchema = new mongoose.Schema(
     labels: [{ type: String, trim: true }],
     position: { type: Number, default: 0 },
     dueDate: { type: Date, default: null },
+    completedAt: { type: Date, default: null },
     attachments: [{ url: String, publicId: String, fileName: String }],
   },
   { timestamps: true }

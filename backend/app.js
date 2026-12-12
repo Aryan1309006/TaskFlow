@@ -32,8 +32,13 @@ app.use("/api/users", require("./src/routes/user.routes"));
 app.use("/api/workspaces", require("./src/routes/workplace.routes"));
 app.use("/api/workspaces", require("./src/routes/workspaceProjects.routes"));
 app.use("/api/projects", require("./src/routes/projects.routes"));
+app.use("/api", require("./src/routes/task.route"));
+app.use("/api", require("./src/routes/activity.route"));
+app.use("/api/notifications", require("./src/routes/notification.route"));
+app.use("/api/analytics", require("./src/routes/analytics.route"));
 
 app.use("/api/invitations", require("./src/routes/invitations.routes"));
+app.get("/health", require("./src/controllers/health.controller").getHealth);
 app.use(require("./src/utils/errorHandler"));
 
 module.exports = app;
