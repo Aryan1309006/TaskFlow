@@ -1,9 +1,11 @@
 # TaskFlow — MongoDB Database Schema
 
 ## 1. Modelling Principles
+
 Use MongoDB collections for independently queried entities. Store references between users, workspaces, projects, and tasks. Keep arrays of embedded objects small and bounded. Enforce access control in application logic, not by relying on ObjectId secrecy.
 
 Recommended collections:
+
 1. `users`
 2. `workspaces`
 3. `workspaceMembers`
@@ -15,6 +17,7 @@ Recommended collections:
 9. `notifications` (P1/P2)
 
 ## 2. Users
+
 ```js
 {
   _id: ObjectId,
@@ -28,12 +31,15 @@ Recommended collections:
   updatedAt: Date
 }
 ```
+
 Indexes:
+
 ```js
 userSchema.index({ email: 1 }, { unique: true });
 ```
 
 ## 3. Workspaces
+
 ```js
 {
   _id: ObjectId,
@@ -46,13 +52,17 @@ userSchema.index({ email: 1 }, { unique: true });
   archivedAt: Date
 }
 ```
+
 Indexes:
+
 ```js
 workspaceSchema.index({ owner: 1, createdAt: -1 });
 ```
 
 ## 4. Workspace Members
+
 Separate membership collection supports role changes and membership queries.
+
 ```js
 {
   _id: ObjectId,
@@ -63,14 +73,18 @@ Separate membership collection supports role changes and membership queries.
   invitedBy: ObjectId
 }
 ```
+
 Indexes:
+
 ```js
 workspaceMemberSchema.index({ workspace: 1, user: 1 }, { unique: true });
 workspaceMemberSchema.index({ user: 1, workspace: 1 });
 ```
+
 Create the owner membership when creating a workspace. Keep the workspace's `owner` field consistent with the owner membership.
 
 ## 5. Projects
+
 ```js
 {
   _id: ObjectId,
@@ -86,12 +100,15 @@ Create the owner membership when creating a workspace. Keep the workspace's `own
   archivedAt: Date
 }
 ```
+
 Indexes:
+
 ```js
 projectSchema.index({ workspace: 1, status: 1, updatedAt: -1 });
 ```
 
 ## 6. Project Members
+
 ```js
 {
   _id: ObjectId,
@@ -102,14 +119,18 @@ projectSchema.index({ workspace: 1, status: 1, updatedAt: -1 });
   joinedAt: Date
 }
 ```
+
 Indexes:
+
 ```js
 projectMemberSchema.index({ project: 1, user: 1 }, { unique: true });
 projectMemberSchema.index({ user: 1, project: 1 });
 ```
+
 A project member must also be a member of the parent workspace.
 
 ## 7. Tasks
+
 ```js
 {
   _id: ObjectId,
@@ -125,19 +146,23 @@ A project member must also be a member of the parent workspace.
   labels: [String],
   createdAt: Date,
   updatedAt: Date,
-  completedAt: Date,
+  completedAt: Date,        // set when status changes to done
   archivedAt: Date
 }
 ```
+
 Indexes:
+
 ```js
 taskSchema.index({ project: 1, status: 1, position: 1 });
 taskSchema.index({ project: 1, assignee: 1, status: 1 });
 taskSchema.index({ project: 1, dueDate: 1 });
 ```
+
 Validate that an assignee belongs to the project/workspace before assignment. When moving a task, update its status and position using a service method. For a simple capstone, integer positions with occasional reindexing are sufficient.
 
 ## 8. Comments
+
 ```js
 {
   _id: ObjectId,
@@ -149,12 +174,15 @@ Validate that an assignee belongs to the project/workspace before assignment. Wh
   editedAt: Date
 }
 ```
+
 Indexes:
+
 ```js
 commentSchema.index({ task: 1, createdAt: 1 });
 ```
 
 ## 9. Activities
+
 ```js
 {
   _id: ObjectId,
@@ -167,13 +195,16 @@ commentSchema.index({ task: 1, createdAt: 1 });
   createdAt: Date
 }
 ```
+
 Indexes:
+
 ```js
 activitySchema.index({ workspace: 1, createdAt: -1 });
 activitySchema.index({ project: 1, createdAt: -1 });
 ```
 
 ## 10. Notifications (optional)
+
 ```js
 {
   _id: ObjectId,
@@ -187,12 +218,15 @@ activitySchema.index({ project: 1, createdAt: -1 });
   createdAt: Date
 }
 ```
+
 Indexes:
+
 ```js
 notificationSchema.index({ recipient: 1, readAt: 1, createdAt: -1 });
 ```
 
 ## 11. Relationships
+
 ```text
 User 1 --- many WorkspaceMemberships
 Workspace 1 --- many WorkspaceMemberships
@@ -206,6 +240,7 @@ User 1 --- many Notifications
 ```
 
 ## 12. Mongoose Implementation Notes
+
 - Use `timestamps: true` for `createdAt` and `updatedAt`.
 - Use enums for role, status, and priority.
 - Set required fields and sensible maximum lengths.
@@ -217,9 +252,11 @@ User 1 --- many Notifications
 - Add database transactions for multi-document operations when supported by the Atlas deployment tier; otherwise implement safe compensation and consistency checks.
 
 ## 13. Data Access and Authorization Rules
+
 Every task query must be scoped through a project the current user can access. Never fetch a task by `_id` alone and assume the user is allowed to see it.
 
 Suggested sequence:
+
 1. Authenticate the request.
 2. Load the project/workspace.
 3. Confirm the user has membership and sufficient role.
@@ -228,17 +265,19 @@ Suggested sequence:
 6. Record activity after a successful mutation.
 
 ## 14. Example Task Query
+
 ```js
 const task = await Task.findOne({
   _id: req.params.taskId,
-  project: req.params.projectId
+  project: req.params.projectId,
 });
 
 if (!task) {
   return res.status(404).json({
     success: false,
-    message: "Task not found"
+    message: "Task not found",
   });
 }
 ```
+
 This query scopes the task to a project; the route/service must separately verify that the authenticated user can access that project.

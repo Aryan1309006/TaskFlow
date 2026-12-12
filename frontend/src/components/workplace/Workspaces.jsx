@@ -5,7 +5,7 @@ import {
   BarChart3,
   Briefcase,
   Code2,
-    LayoutGrid,
+  LayoutGrid,
   Megaphone,
   Palette,
   Rocket,
@@ -50,8 +50,7 @@ export const workspaces = [
     projects: 4,
     members: 6,
     icon: Palette,
-    iconStyle:
-      "bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300",
+    iconStyle: "bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300",
   },
   {
     id: "product",
@@ -89,7 +88,7 @@ const Workspaces = () => {
           </p>
         </div>
         <Link
-          to="/workspace/new"
+          to="/workspace/workspaces/new"
           className="inline-flex h-10 items-center gap-2 rounded-lg bg-violet-600 px-4 text-sm font-semibold text-white transition hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
         >
           Create workspace

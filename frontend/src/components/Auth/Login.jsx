@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { CheckCircle2, Eye, EyeOff, LockKeyhole, Mail, Sparkles } from "lucide-react";
 import logoLight from "../../assets/logo/task-flow-light.svg";
 import logoDark from "../../assets/logo/task-flow-dark.svg";
 import ThemeToggle from "../ThemeToggle";
-import aside from "../../assets/auth/taskflow_workspace_panel.svg";
 import { ACCESS_TOKEN_STORAGE_KEY, apiRequest, readApiResponse } from "../../services/api";
 
 export const Login = ({ theme, onToggleTheme }) => {
@@ -33,7 +32,7 @@ export const Login = ({ theme, onToggleTheme }) => {
         throw new Error("The sign-in response did not include an access token.");
       }
       window.sessionStorage.setItem(ACCESS_TOKEN_STORAGE_KEY, accessToken);
-      navigate("/workspace/overview");
+      navigate("/workspace");
     } catch (error) {
       setNotice(error.message);
     } finally {
@@ -42,9 +41,44 @@ export const Login = ({ theme, onToggleTheme }) => {
   };
 
   return (
-    <main className="flex min-h-screen bg-white dark:bg-slate-950">
+    <main className="flex max-h-screen bg-white dark:bg-slate-950">
       <aside className="relative hidden min-h-screen w-[42%] flex-col justify-between overflow-hidden bg-gradient-to-br from-violet-700 via-indigo-700 to-slate-950 p-12 text-white lg:flex xl:p-16">
-       <img src={aside} alt="" />
+        <div className="pointer-events-none absolute -left-24 -top-24 size-72 rounded-full bg-violet-400/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -right-24 size-80 rounded-full bg-indigo-400/20 blur-3xl" />
+
+        <div className="relative z-10">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-indigo-100 backdrop-blur">
+            <Sparkles size={14} />
+            TaskFlow Workspace
+          </span>
+        </div>
+
+        <div className="relative z-10 space-y-6">
+          <h1 className="text-3xl font-semibold leading-tight tracking-tight xl:text-4xl">
+            Pick up right where your team left off.
+          </h1>
+          <p className="max-w-md text-sm leading-6 text-indigo-100/90">
+            Track sprints, manage multiple workspaces, and keep every project
+            milestone in one calm, organized place.
+          </p>
+
+          <ul className="space-y-3.5 pt-2 text-sm text-indigo-50">
+            {[
+              "Real-time project and task visibility",
+              "Dedicated workspaces for every team",
+              "Fast, distraction-free daily workflow",
+            ].map((item) => (
+              <li key={item} className="flex items-center gap-3">
+                <CheckCircle2 size={18} className="shrink-0 text-emerald-300" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="relative z-10 border-t border-white/15 pt-6 text-xs text-indigo-200/80">
+          Trusted by 1,000+ modern product teams worldwide.
+        </div>
       </aside>
 
       <section className="relative flex min-h-screen flex-1 items-center justify-center px-6 py-16 sm:px-10">
@@ -212,6 +246,16 @@ export const Login = ({ theme, onToggleTheme }) => {
               GitHub
             </button>
           </div>
+
+          <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
+            Don&apos;t have an account?{" "}
+            <Link
+              to="/register"
+              className="font-semibold text-violet-600 hover:text-violet-700 dark:text-violet-400 dark:hover:text-violet-300"
+            >
+              Register
+            </Link>
+          </p>
 
           <p
             role="status"

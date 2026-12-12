@@ -1,13 +1,87 @@
-import React from 'react'
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { CheckCircle2, Eye, EyeOff, LockKeyhole, Mail, Sparkles, User } from "lucide-react";
 import logoLight from "../../assets/logo/task-flow-light.svg";
 import logoDark from "../../assets/logo/task-flow-dark.svg";
-import aside from "../../assets/auth/taskflow_rocket_panel.svg";
-export const Register = () => {
+import ThemeToggle from "../ThemeToggle";
+import { ACCESS_TOKEN_STORAGE_KEY, apiRequest, readApiResponse } from "../../services/api";
+
+export const Register = ({ theme, onToggleTheme }) => {
+  const navigate = useNavigate();
+  const [showPassword, setShowPassword] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setIsSubmitting(true);
+    setNotice("");
+
+    const formData = new FormData(event.currentTarget);
+    try {
+      const response = await apiRequest("/auth/register", {
+        method: "POST",
+        body: JSON.stringify({
+          name: formData.get("name"),
+          email: formData.get("email"),
+          password: formData.get("password"),
+        }),
+      });
+      const payload = await readApiResponse(response);
+      const accessToken = payload.data?.accessToken;
+      if (accessToken) {
+        window.sessionStorage.setItem(ACCESS_TOKEN_STORAGE_KEY, accessToken);
+        navigate("/workspace");
+      } else {
+        navigate("/login");
+      }
+    } catch (error) {
+      setNotice(error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
-    <div className='h-screen w-full flex'>
-      <div className='w-1/3 bg-violet-600'>
-        <img src={aside} alt="Register" className="h-full w-full object-cover" />
-      </div>
+    <div className="flex min-h-screen w-full bg-white dark:bg-slate-950">
+      <aside className="relative hidden min-h-screen w-[42%] flex-col justify-between overflow-hidden bg-gradient-to-br from-indigo-700 via-violet-700 to-slate-950 p-12 text-white lg:flex xl:p-16">
+        <div className="pointer-events-none absolute -left-24 -top-24 size-72 rounded-full bg-indigo-400/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -right-24 size-80 rounded-full bg-violet-400/20 blur-3xl" />
+
+        <div className="relative z-10">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-indigo-100 backdrop-blur">
+            <Sparkles size={14} />
+            Get Started Free
+          </span>
+        </div>
+
+        <div className="relative z-10 space-y-6">
+          <h1 className="text-3xl font-semibold leading-tight tracking-tight xl:text-4xl">
+            Bring your projects and team into focus.
+          </h1>
+          <p className="max-w-md text-sm leading-6 text-indigo-100/90">
+            Create your TaskFlow account in seconds and organize workspaces,
+            projects, and tasks without the busywork.
+          </p>
+
+          <ul className="space-y-3.5 pt-2 text-sm text-indigo-50">
+            {[
+              "Unlimited workspaces and project boards",
+              "Clear task ownership and sprint tracking",
+              "Built-in dark mode and team collaboration",
+            ].map((item) => (
+              <li key={item} className="flex items-center gap-3">
+                <CheckCircle2 size={18} className="shrink-0 text-emerald-300" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="relative z-10 border-t border-white/15 pt-6 text-xs text-indigo-200/80">
+          No credit card required · Start collaborating in seconds.
+        </div>
+      </aside>
        <section className="relative flex min-h-screen flex-1 items-center justify-center px-6 py-16 sm:px-10">
         <div className="absolute right-6 top-6 sm:right-10 sm:top-8">
           <ThemeToggle theme={theme} onToggle={onToggleTheme} />
@@ -29,14 +103,39 @@ export const Register = () => {
 
           <div className="mt-10">
             <h2 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
-              Welcome back
+              Create your account
             </h2>
             <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-              Sign in to your account to continue.
+              Start organizing your workspaces and projects today.
             </p>
           </div>
 
           <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
+            <div>
+              <label
+                htmlFor="name"
+                className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200"
+              >
+                Full name
+              </label>
+              <div className="relative">
+                <User
+                  aria-hidden="true"
+                  size={18}
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  placeholder="Jane Doe"
+                  className="h-12 w-full rounded-lg border border-slate-300 bg-white pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:border-violet-400"
+                />
+              </div>
+            </div>
+
             <div>
               <label
                 htmlFor="email"
@@ -113,9 +212,10 @@ export const Register = () => {
 
             <button
               type="submit"
-              className="flex h-12 w-full items-center justify-center rounded-lg bg-violet-600 px-4 text-sm font-semibold text-white transition hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+              disabled={isSubmitting}
+              className="flex h-12 w-full items-center justify-center rounded-lg bg-violet-600 px-4 text-sm font-semibold text-white transition hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 disabled:opacity-60"
             >
-              Sign in
+              {isSubmitting ? "Creating account..." : "Create account"}
             </button>
           </form>
 
@@ -172,6 +272,16 @@ export const Register = () => {
               GitHub
             </button>
           </div>
+
+          <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
+            Already have an account?{" "}
+            <Link
+              to="/login"
+              className="font-semibold text-violet-600 hover:text-violet-700 dark:text-violet-400 dark:hover:text-violet-300"
+            >
+              Sign in
+            </Link>
+          </p>
 
           <p
             role="status"

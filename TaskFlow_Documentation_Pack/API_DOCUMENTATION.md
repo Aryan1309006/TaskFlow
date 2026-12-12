@@ -1,259 +1,223 @@
-# TaskFlow — REST API Documentation
+# TaskFlow Backend API Documentation
 
-## 1. Base URL
-Development: `http://localhost:5000/api`
+## Base URL
 
-Production: replace with the deployed API URL.
+```text
+http://localhost:<PORT>
+```
 
-All request and response bodies use JSON unless an endpoint explicitly accepts multipart form data.
+Application routes are mounted under `/api`. The server also exposes `GET /health`.
 
-## 2. Authentication
-Recommended model:
-- Access JWT: short-lived; send as `Authorization: Bearer <token>`.
-- Refresh token: HttpOnly cookie.
-- Password: send only over HTTPS in production.
-- Never store passwords or refresh tokens in localStorage.
+## Authentication
 
-For cookie-based refresh, configure Axios with `withCredentials: true` and configure server CORS with the exact client origin and credentials enabled.
+Protected routes accept the access token from:
 
-## 3. Standard Response Format
+- `Authorization: Bearer <accessToken>`
+- the `accessToken` cookie
+
+Login and refresh set an HTTP-only `refreshToken` cookie. The cookie is valid for 30 days and uses `/api/auth` as its path.
+
+## Standard response envelope
+
 Success:
+
 ```json
 {
+  "statusCode": 200,
   "success": true,
-  "message": "Project created",
-  "data": { "project": {} }
+  "message": "Success",
+  "data": {},
+  "errors": null
 }
 ```
+
 Error:
+
 ```json
 {
+  "statusCode": 400,
   "success": false,
-  "message": "Invalid request",
-  "errors": []
+  "message": "Error description",
+  "data": null,
+  "errors": null
 }
 ```
 
-## 4. Authentication Endpoints
-| Method | Endpoint | Purpose | Access |
+MongoDB ObjectIds are returned as JSON strings. Dates are ISO 8601 strings.
+
+## Health
+
+| Method | Route | Authentication | Output |
 |---|---|---|---|
-| POST | `/auth/register` | Create account | Public |
-| POST | `/auth/login` | Sign in | Public |
-| POST | `/auth/refresh` | Issue new access token | Refresh cookie |
-| POST | `/auth/logout` | Clear refresh session | Authenticated |
-| GET | `/auth/me` | Current user | Authenticated |
-| POST | `/auth/forgot-password` | Request password reset | Public, optional |
-| POST | `/auth/reset-password` | Reset password with token | Public, optional |
+| GET | `/health` | None | `data: { status, database }`; `200` if MongoDB is connected, `503` otherwise |
 
-Register body:
-```json
-{ "name": "Aryan", "email": "aryan@example.com", "password": "StrongPassword123!" }
-```
-Login body:
-```json
-{ "email": "aryan@example.com", "password": "StrongPassword123!" }
-```
+## Authentication
 
-## 5. User Endpoints
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/users/me` | Get profile |
-| PATCH | `/users/me` | Update profile |
-| PATCH | `/users/me/password` | Change password |
-| GET | `/users/search?q=` | Search workspace-eligible users |
+| Method | Route | Authentication | Request body | API output |
+|---|---|---|---|---|
+| POST | `/api/auth/register` | None | `{ name, email, password }` | `201`: `{ user }` |
+| POST | `/api/auth/login` | None | `{ email, password }` | `200`: `{ user, accessToken }`; sets refresh cookie |
+| POST | `/api/auth/refresh` | Refresh cookie | None | `200`: `{ user, accessToken }`; rotates refresh cookie |
+| POST | `/api/auth/logout` | Bearer/cookie | None | `200`: `null`; clears refresh cookie |
+| POST | `/api/auth/forgot-password` | None | `{ email }` | `202`: `null` |
+| POST | `/api/auth/reset-password/:token` | None | `{ password }` | `200`: `null` |
+| GET | `/api/auth/me` | Bearer/cookie | None | `200`: `{ user }` |
+| GET | `/api/auth/getme` | Bearer/cookie | None | Alias for `/api/auth/me` |
 
-Do not expose private user fields in search results.
+Public user fields include `_id`, `name`, `email`, `avatar`, `isEmailVerified`, `createdAt`, and `updatedAt`. Password and reset fields are excluded.
 
-## 6. Workspace Endpoints
-| Method | Endpoint | Purpose | Access |
+## Users
+
+| Method | Route | Authentication | Request | API output |
+|---|---|---|---|---|
+| PATCH | `/api/users/me` | Bearer/cookie | `{ name?, avatar? }` | `200`: `{ user }` |
+| PATCH | `/api/users/me/password` | Bearer/cookie | `{ currentPassword, newPassword }` | `200`: `{ user }`; revokes refresh sessions |
+| POST | `/api/users/me/avatar` | Bearer/cookie | `multipart/form-data`, field `avatar` | `200`: `{ user }` |
+
+Avatar upload accepts JPEG, PNG, or WebP and has a 5 MB limit.
+
+## Workspaces
+
+Workspace fields:
+
+- `name`: required on create, 1-100 characters
+- `description`: optional, maximum 500 characters
+- `icon`: `briefcase`, `users`, `rocket`, `code`, `palette`, `building`
+- `color`: `#6D4AFF`, `#3B82F6`, `#22C55E`, `#F97316`
+- `visibility`: `private` or `public`
+- `status`: `active` or `inactive`
+
+| Method | Route | Authentication | Request | API output |
+|---|---|---|---|---|
+| POST | `/api/workspaces` | Bearer/cookie | Workspace fields | `201`: Workspace document |
+| GET | `/api/workspaces` | Bearer/cookie | None | `200`: Workspace array |
+| GET | `/api/workspaces/:workspaceId` | Optional JWT | None | `200`: Workspace document |
+| PATCH | `/api/workspaces/:workspaceId` | Bearer/cookie | Allowed workspace fields | `200`: updated Workspace document |
+| DELETE | `/api/workspaces/:workspaceId` | Bearer/cookie | None | `200`: deleted Workspace document |
+| GET | `/api/workspaces/:workspaceId/members` | Bearer/cookie | None | `200`: WorkspaceMember array |
+| PATCH | `/api/workspaces/:workspaceId/members/:userId` | Bearer/cookie | `{ role: "admin" \| "manager" \| "member" }` | `200`: updated WorkspaceMember |
+| DELETE | `/api/workspaces/:workspaceId/members/:userId` | Bearer/cookie | None | `200`: removed WorkspaceMember |
+| POST | `/api/workspaces/:workspaceId/invitations` | Bearer/cookie | `{ email, role?: "manager" \| "member" }` | `200`: Invitation document |
+
+## Invitations
+
+| Method | Route | Authentication | API output |
 |---|---|---|---|
-| POST | `/workspaces` | Create workspace | Authenticated |
-| GET | `/workspaces` | List current user's workspaces | Authenticated |
-| GET | `/workspaces/:workspaceId` | Workspace details | Public details or member |
-| PATCH | `/workspaces/:workspaceId` | Update workspace | Workspace admin |
-| DELETE | `/workspaces/:workspaceId` | Archive/delete workspace | Owner |
-| GET | `/workspaces/:workspaceId/members` | List members | Member |
-| POST | `/workspaces/:workspaceId/invitations` | Invite member | Admin/manager |
-| PATCH | `/workspaces/:workspaceId/members/:userId` | Change role | Owner/admin |
-| DELETE | `/workspaces/:workspaceId/members/:userId` | Remove member | Owner/admin |
+| GET | `/api/invitations/:token` | Bearer/cookie | `200`: `{ _id, workspace, email, role, expiresAt }` |
+| POST | `/api/invitations/:token/accept` | Bearer/cookie | `200`: created WorkspaceMember |
+| POST | `/api/invitations/:token/decline` | Bearer/cookie | `200`: updated Invitation |
 
-Create workspace body:
-```json
-{
-  "name": "Capstone Team",
-  "description": "Week 4 project",
-  "icon": "briefcase",
-  "color": "#6D4AFF",
-  "visibility": "private",
-  "status": "active"
-}
-```
+## Projects
 
-Workspace icons: `briefcase`, `users`, `rocket`, `code`, `palette`, or
-`building`. Colors: `#6D4AFF`, `#3B82F6`, `#22C55E`, or `#F97316`.
-Visibility is `private` or `public`; public workspaces expose their details
-only, while membership is still required to collaborate. Status is `active` or
-`inactive`.
+Project fields:
 
-## 7. Invitation Endpoints
-| Method | Endpoint | Purpose | Access |
-|---|---|---|---|
-| GET | `/invitations/:token` | Validate a pending invitation for the signed-in invitee | Authenticated invitee |
-| POST | `/invitations/:token/accept` | Accept an invitation and join its workspace | Authenticated invitee |
-| POST | `/invitations/:token/decline` | Decline an invitation | Authenticated invitee |
+- `name`: required on create, 1-120 characters
+- `description`: optional, maximum 2,000 characters
+- `status`: `planning`, `active`, `on-hold`, `completed`, `archived`
+- `dueDate`: `YYYY-MM-DD`
 
-Invitation creation remains a workspace-scoped operation at
-`POST /workspaces/:workspaceId/invitations`. Invitations expire after 24 hours;
-the invitee must be signed in with the email address the invitation was sent to.
+| Method | Route | Authentication | Request | API output |
+|---|---|---|---|---|
+| POST | `/api/workspaces/:workspaceId/projects` | Bearer/cookie | Project fields | `201`: Project document |
+| GET | `/api/workspaces/:workspaceId/projects` | Bearer/cookie | None | `200`: Project array |
+| GET | `/api/projects/:projectId` | Bearer/cookie | None | `200`: Project document |
+| PATCH | `/api/projects/:projectId` | Bearer/cookie | Allowed project fields | `200`: updated Project |
+| DELETE | `/api/projects/:projectId` | Bearer/cookie | None | `200`: deleted/archived Project |
+| GET | `/api/projects/:projectId/members` | Bearer/cookie | None | `200`: ProjectMember array |
+| POST | `/api/projects/:projectId/members` | Bearer/cookie | `{ userId, role?: "manager" \| "member" }` | `201`: created ProjectMember |
+| DELETE | `/api/projects/:projectId/members/:userId` | Bearer/cookie | None | `200`: removed ProjectMember |
 
-## 8. Project Endpoints
-| Method | Endpoint | Purpose | Access |
-|---|---|---|---|
-| POST | `/workspaces/:workspaceId/projects` | Create project | Workspace member |
-| GET | `/workspaces/:workspaceId/projects` | List projects | Workspace member |
-| GET | `/projects/:projectId` | Project details | Project/workspace member |
-| PATCH | `/projects/:projectId` | Update project | Owner/admin/authorized lead |
-| DELETE | `/projects/:projectId` | Archive project | Owner/admin |
-| GET | `/projects/:projectId/members` | List project members | Project member |
-| POST | `/projects/:projectId/members` | Add project member | Owner/admin/lead |
-| DELETE | `/projects/:projectId/members/:userId` | Remove project member | Owner/admin/lead |
+## Tasks
 
-Add project member body:
-```json
-{ "userId": "USER_OBJECT_ID", "role": "member" }
-```
+Task fields:
 
-Create project body:
-```json
-{
-  "name": "Website Launch",
-  "description": "Build and deploy the team website",
-  "dueDate": "2027-01-15"
-}
-```
+- `title`: required on create, 1-160 characters
+- `description`: optional, maximum 5,000 characters
+- `status`: `todo`, `in-progress`, `in-review`, `done`
+- `priority`: `low`, `medium`, `high`, `urgent`
+- `assignee`: user ObjectId or `null`
+- `dueDate`: `YYYY-MM-DD` or `null`
+- `labels`: up to 20 strings, maximum 40 characters each
+- `position`: non-negative integer
 
-Projects can optionally include a status: `planning` (default), `active`,
-`on-hold`, `completed`, or `archived`.
+| Method | Route | Authentication | Request | API output |
+|---|---|---|---|---|
+| POST | `/api/projects/:projectId/tasks` | Bearer/cookie | Task fields | `201`: Task document |
+| GET | `/api/projects/:projectId/tasks` | Bearer/cookie | Query parameters below | `200`: `{ tasks, pagination }` |
+| GET | `/api/tasks/mine` | Bearer/cookie | Query parameters below | `200`: `{ tasks, pagination }` |
+| GET | `/api/tasks/:taskId` | Bearer/cookie | None | `200`: Task document |
+| PATCH | `/api/tasks/:taskId` | Bearer/cookie | Allowed task fields | `200`: updated Task |
+| DELETE | `/api/tasks/:taskId` | Bearer/cookie | None | `200`: deleted Task |
+| PATCH | `/api/tasks/:taskId/move` | Bearer/cookie | `{ status, position }` | `200`: moved Task |
+| PATCH | `/api/tasks/:taskId/assignee` | Bearer/cookie | `{ assignee: userId \| null }` | `200`: updated Task |
 
-## 9. Task Endpoints
-| Method | Endpoint | Purpose |
-|---|---|---|
-| POST | `/projects/:projectId/tasks` | Create task |
-| GET | `/projects/:projectId/tasks` | List tasks |
-| GET | `/projects/:projectId/tasks/:taskId` | Task details |
-| PATCH | `/projects/:projectId/tasks/:taskId` | Update task |
-| DELETE | `/projects/:projectId/tasks/:taskId` | Delete/archive task |
-| PATCH | `/projects/:projectId/tasks/:taskId/move` | Change status and position |
-| GET | `/projects/:projectId/board` | Kanban board data |
+Task list query parameters:
 
-Create task body:
-```json
-{
-  "title": "Build login page",
-  "description": "Create responsive login UI and connect auth API",
-  "status": "todo",
-  "priority": "high",
-  "assignee": "USER_OBJECT_ID",
-  "dueDate": "2027-01-10"
-}
-```
-
-Move task body:
-```json
-{ "status": "in_progress", "position": 2 }
-```
-
-List tasks query parameters:
-- `status=todo`
-- `priority=high`
-- `assignee=USER_OBJECT_ID`
-- `search=login`
-- `page=1`
-- `limit=20`
-- `sortBy=dueDate`
-- `order=asc`
-
-Example:
-`GET /projects/:projectId/tasks?status=todo&priority=high&page=1&limit=20`
-
-## 10. Comment Endpoints
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/projects/:projectId/tasks/:taskId/comments` | List comments |
-| POST | `/projects/:projectId/tasks/:taskId/comments` | Add comment |
-| PATCH | `/comments/:commentId` | Edit own comment |
-| DELETE | `/comments/:commentId` | Delete own comment or admin-authorized |
-
-Body:
-```json
-{ "body": "I have started implementing this task." }
-```
-
-## 11. Activity and Notification Endpoints
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/workspaces/:workspaceId/activities` | Workspace activity |
-| GET | `/projects/:projectId/activities` | Project activity |
-| GET | `/notifications` | Current user's notifications |
-| PATCH | `/notifications/:notificationId/read` | Mark one as read |
-| PATCH | `/notifications/read-all` | Mark all as read |
-
-Treat these as P1/P2 features.
-
-## 12. Dashboard and Health
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/dashboard/summary` | User's workspace/project/task summary |
-| GET | `/projects/:projectId/analytics` | Project progress metrics |
-| GET | `/health` | API health check |
-
-## 13. Status Codes
-| Code | Meaning |
+| Parameter | Values |
 |---|---|
-| 200 | Successful read/update |
-| 201 | Resource created |
-| 204 | Successful delete with no response body |
-| 400 | Malformed request |
-| 401 | Missing/invalid authentication |
-| 403 | Authenticated but not authorized |
-| 404 | Resource not found |
-| 409 | Conflict, such as duplicate email |
-| 422 | Validation failure |
-| 429 | Rate limit exceeded |
-| 500 | Unexpected server error |
+| `page` | Integer `1-100000`; default `1` |
+| `limit` | Integer `1-100`; default `20` |
+| `status` | `todo`, `in-progress`, `in-review`, `done` |
+| `priority` | `low`, `medium`, `high`, `urgent` |
+| `assignee` | User ObjectId or `unassigned` |
+| `search` | String, maximum 100 characters |
+| `sortBy` | `createdAt`, `updatedAt`, `dueDate`, `priority`, `status`, `position`, `title` |
+| `order` | `asc` or `desc`; default `desc` |
 
-## 14. Validation Rules
-- Validate ObjectId parameters before database queries.
-- Trim names and titles.
-- Enforce reasonable maximum lengths.
-- Validate enum values for status, priority, and role.
-- Validate due dates and reject invalid date strings.
-- Validate pagination bounds.
-- Reject unknown or immutable fields such as `createdBy`, `owner`, and server-managed timestamps from ordinary update bodies.
+Example pagination:
 
-## 15. Authorization Rules
-- Authenticate before accessing private routes.
-- Verify workspace membership before workspace resources.
-- Verify project membership or inherited workspace access before project resources.
-- Scope task and comment operations to an authorized project.
-- Validate that an assignee is a valid member of the project/workspace.
-- Do not trust role values sent by the frontend.
-
-## 16. Example cURL
-```bash
-curl -X POST http://localhost:5000/api/projects/PROJECT_ID/tasks \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer ACCESS_TOKEN" \
-  -d '{"title":"Build dashboard","status":"todo","priority":"medium"}'
+```json
+{
+  "tasks": [],
+  "pagination": {
+    "page": 1,
+    "limit": 20,
+    "total": 0,
+    "totalPages": 0
+  }
+}
 ```
 
-## 17. Recommended Build Order
-1. Health and auth.
-2. User profile.
-3. Workspace CRUD and membership checks.
-4. Project CRUD.
-5. Task CRUD and board endpoint.
-6. Move/reorder task.
-7. Comments.
-8. Dashboard and analytics.
-9. Invitations, notifications, and optional real-time features.
+Assignee and reporter are populated with `name`, `email`, and `avatar`.
+
+## Comments
+
+| Method | Route | Authentication | Request | API output |
+|---|---|---|---|---|
+| GET | `/api/tasks/:taskId/comments` | Bearer/cookie | `page`, `limit` | `200`: `{ comments, pagination }` |
+| POST | `/api/tasks/:taskId/comments` | Bearer/cookie | `{ content }` or `{ body }` | `201`: Comment document |
+| PATCH | `/api/comments/:commentId` | Bearer/cookie | `{ content }` or `{ body }` | `200`: updated Comment |
+| DELETE | `/api/comments/:commentId` | Bearer/cookie | None | `200`: deleted Comment |
+
+Comment content is required and must be 3,000 characters or fewer.
+
+## Activities
+
+| Method | Route | Authentication | Request | API output |
+|---|---|---|---|---|
+| GET | `/api/projects/:projectId/activities` | Bearer/cookie | `page`, `limit` | `200`: `{ activities, pagination }` |
+
+Activities are newest first and include `actor`, `action`, `metadata`, `task`, `project`, `workspace`, `createdAt`, and `updatedAt`.
+
+## Notifications
+
+| Method | Route | Authentication | Request | API output |
+|---|---|---|---|---|
+| GET | `/api/notifications` | Bearer/cookie | `page`, `limit`, `unread=true\|false` | `200`: `{ notifications, pagination }` |
+| PATCH | `/api/notifications/read-all` | Bearer/cookie | None | `200`: `{ modifiedCount }` |
+| PATCH | `/api/notifications/:notificationId/read` | Bearer/cookie | None | `200`: updated Notification |
+| DELETE | `/api/notifications/:notificationId` | Bearer/cookie | None | `200`: deleted Notification |
+
+## Analytics
+
+Every analytics route requires `workspaceId` or `projectId` as a query parameter.
+
+| Method | Route | Additional query parameters | API output |
+|---|---|---|---|
+| GET | `/api/analytics/overview` | None | `{ projects, tasks, completedTasks, overdueTasks }` |
+| GET | `/api/analytics/tasks-by-status` | None | Array `{ status, count }` for all statuses |
+| GET | `/api/analytics/tasks-by-priority` | None | Array `{ priority, count }` for all priorities |
+| GET | `/api/analytics/completion-trend` | `interval=day\|week`, `days=1-365` | `{ interval, from, to, trend: [{ date, completed }] }` |
+| GET | `/api/analytics/team-workload` | None | `[{ assignee: User \| null, totalTasks, completedTasks }]` |
+
+The completion trend defaults to `interval=day` and `days=30`. Team workload requires project editor access or workspace manager access.

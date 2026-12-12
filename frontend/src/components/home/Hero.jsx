@@ -1,21 +1,12 @@
-import { ArrowRight, Video } from "lucide-react";
-import { useState } from "react";
+import { ArrowRight, Sparkles, Video } from "lucide-react";
 import { Link } from "react-router-dom";
-import ThemeToggle from "../ThemeToggle";
 import heroImage from "../../assets/Hero.png";
-import logoLight from "../../assets/logo/task-flow-light.svg";
-import logoDark from "../../assets/logo/task-flow-dark.svg";
-const Hero = ({ theme, onToggleTheme }) => {
-  const [menuOpen, setMenuOpen] = useState(false);
 
-  const closeNavbar = () => {
-    setMenuOpen(false);
-  };
-
+const Hero = () => {
   return (
     <section
       style={{ fontFamily: "'Poppins', sans-serif" }}
-      className="relative flex flex-col items-center text-slate-800 text-sm pb-16 mdLh-screen"
+      className="relative overflow-hidden flex min-h-[calc(100vh-4rem)] flex-col items-center pb-20 text-sm text-slate-800 md:min-h-[92vh] dark:bg-slate-950"
     >
       <style>
         {
@@ -23,173 +14,91 @@ const Hero = ({ theme, onToggleTheme }) => {
         }
       </style>
 
-      <nav className="flex items-center justify-between p-4 border-b border-white/25 w-full sticky top-0 z-50 bg-white/70 backdrop-blur dark:border-slate-700/50 dark:bg-slate-950/80">
-        <Link
-          to="/"
-          aria-label="TaskFlow home"
-        >
-          <img src={logoLight} alt="TaskFlow logo" className="h-8 w-auto dark:hidden" />
-          <img src={logoDark} alt="TaskFlow logo" className="hidden h-8 w-auto dark:block" />
-        </Link>
-        <ul
-          id="menu"
-          className={`max-md:absolute max-md:h-full max-md:z-50 max-md:w-full max-md:top-0 transition-all duration-300 max-md:backdrop-blur max-md:bg-white/70 max-md:text-base flex flex-col md:flex-row items-center justify-center gap-8 font-medium dark:text-slate-100 max-md:dark:bg-slate-900/95 ${
-            menuOpen ? "max-md:left-0" : "max-md:-left-full"
-          }`}
-        >
-          <li
-            onClick={closeNavbar}
-            className="hover:text-slate-500 dark:hover:text-slate-300"
-          >
-            <a href="/#features">Features</a>
-          </li>
-          <li
-            onClick={closeNavbar}
-            className="hover:text-slate-500 dark:hover:text-slate-300"
-          >
-            <a href="/#about">About</a>
-          </li>
-          <li
-            onClick={closeNavbar}
-            className="hover:text-slate-500 dark:hover:text-slate-300"
-          >
-            <Link to="/workspace/overview">Workspace</Link>
-          </li>
+      {/* Subtle background glow */}
+      <div className="pointer-events-none absolute -top-32 left-1/2 -z-10 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-gradient-to-tr from-indigo-500/15 via-violet-500/15 to-sky-400/15 blur-3xl dark:from-indigo-500/20 dark:via-violet-500/15 dark:to-sky-400/10" />
 
-          <button
-            id="close-menu"
-            type="button"
-            onClick={closeNavbar}
-            className="md:hidden rounded-md bg-gray-800 p-2 font-medium text-white transition hover:bg-black dark:bg-slate-700 dark:hover:bg-slate-600"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M18 6 6 18" />
-              <path d="m6 6 12 12" />
-            </svg>
-          </button>
-        </ul>
-        <ThemeToggle
-          theme={theme}
-          onToggle={onToggleTheme}
-          className="lg:hidden"
-        />
-
-        <button
-          id="open-menu"
-          type="button"
-          aria-expanded={menuOpen}
-          aria-controls="menu"
-          aria-label="Open navigation menu"
-          onClick={() => setMenuOpen(true)}
-          className="md:hidden"
-        >
-          <svg
-            className="size-7"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            viewBox="0 0 24 24"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
-        <div className="flex gap-2">
-        <ThemeToggle
-          theme={theme}
-          onToggle={onToggleTheme}
-          className="max-lg:hidden"
-        />
-
-          <Link
-            to="/workspace/overview"
-            className="max-md:hidden px-5 py-2 rounded-lg border border-gray-300 dark:border-slate-700 dark:text-slate-100"
-          >
-            Login
-          </Link>
-          <Link
-            to="/workspace/overview"
-            className="max-md:hidden px-5 py-2 text-white bg-violet-500 hover:bg-violet-700 transition rounded-lg"
-          >
-            Get started
-          </Link>
-        </div>
-      </nav>
-
-      <div className="flex w-full flex-col-reverse items-center justify-between gap-20 px-4 mt-24 md:px-16 lg:flex-row lg:px-24 xl:px-32">
+      <div className="mx-auto flex w-full max-w-7xl flex-col-reverse items-center justify-between gap-14 px-6 mt-24 md:px-12 lg:mt-28 lg:flex-row lg:gap-16 lg:px-16">
         <div className="lg:w-1/2">
-          <h1 className="text-5xl md:text-[54px] md:leading-[4.7rem] font-semibold max-w-lg bg-gradient-to-r from-black to-slate-600 bg-clip-text text-transparent dark:from-white dark:to-slate-400">
-            Plan. Organize. <span className="text-violet-600"> Achieve.</span>
+          <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50/80 px-3.5 py-1.5 text-xs font-medium text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-300">
+            <Sparkles size={14} />
+            <span>Built for modern product teams</span>
+          </div>
+
+          <h1 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl md:text-[56px] md:leading-[1.15] max-w-xl bg-gradient-to-r from-slate-900 via-slate-800 to-slate-600 bg-clip-text text-transparent dark:from-white dark:via-slate-100 dark:to-slate-400">
+            Plan. Organize.{" "}
+            <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent dark:from-indigo-400 dark:to-violet-400">
+              Achieve.
+            </span>
           </h1>
-          <p className="text-sm/7 max-w-md mt-3 text-slate-500 dark:text-slate-400">
-            The ultimate projectmanagement platform for modern teams.
+
+          <p className="mt-4 max-w-md text-base leading-7 text-slate-600 dark:text-slate-400">
+            The all-in-one project management platform to align workspaces,
+            track sprints, and ship faster without the clutter.
           </p>
-          <div className="flex items-center gap-2   max-w-md  mt-6">
+
+          <div className="mt-7 flex flex-wrap items-center gap-3">
             <Link
-              to="/workspace/overview"
-              className="px-8 h-[46px] mr-1 flex items-center justify-center gap-2 text-white rounded-md bg-indigo-600 hover:bg-indigo-700 transition"
+              to="/register"
+              className="inline-flex h-[46px] items-center justify-center gap-2 rounded-lg bg-indigo-600 px-6 font-medium text-white shadow-lg shadow-indigo-600/25 transition hover:-translate-y-0.5 hover:bg-indigo-700"
             >
-              Start free trial <ArrowRight size={18} />
+              Get started free <ArrowRight size={18} />
             </Link>
-            <button className="px-8 h-[46px] mr-1 flex items-center justify-center border border-gray-200 rounded-md bg-gray-100 hover:bg-gray-200 transition flex gap-2 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700">
-              <Video /> Watch demo
+            <button
+              type="button"
+              className="inline-flex h-[46px] items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-5 font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <Video size={18} /> Watch demo
             </button>
           </div>
-          
-          <div className="flex items-center mt-9">
-            <div className="flex -space-x-3.5 pr-3">
+
+          <div className="mt-9 flex items-center gap-4">
+            <div className="flex -space-x-3">
               <img
                 src="https://images.unsplash.com/photo-1633332755192-727a05c4013d?q=80&w=200"
-                alt="image"
-                className="size-10 border-2 border-white rounded-full hover:-translate-y-px transition z-1 dark:border-slate-950"
+                alt="Team member"
+                className="size-10 rounded-full border-2 border-white object-cover transition hover:-translate-y-0.5 dark:border-slate-950"
               />
               <img
                 src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=200"
-                alt="image"
-                className="size-10 border-2 border-white rounded-full hover:-translate-y-px transition z-[2] dark:border-slate-950"
+                alt="Team member"
+                className="size-10 rounded-full border-2 border-white object-cover transition hover:-translate-y-0.5 dark:border-slate-950"
               />
               <img
                 src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=200&h=200&auto=format&fit=crop"
-                alt="image"
-                className="size-10 border-2 border-white rounded-full hover:-translate-y-px transition z-[3] dark:border-slate-950"
+                alt="Team member"
+                className="size-10 rounded-full border-2 border-white object-cover transition hover:-translate-y-0.5 dark:border-slate-950"
               />
               <img
                 src="https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=200&auto=format&fit=crop&q=60"
-                alt="image"
-                className="size-10 border-2 border-white rounded-full hover:-translate-y-px transition z-[4] dark:border-slate-950"
+                alt="Team member"
+                className="size-10 rounded-full border-2 border-white object-cover transition hover:-translate-y-0.5 dark:border-slate-950"
               />
               <img
                 src="https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=200&auto=format&fit=crop&q=60"
-                alt="image"
-                className="size-10 border-2 border-white rounded-full hover:-translate-y-px transition z-[4] dark:border-slate-950"
+                alt="Team member"
+                className="size-10 rounded-full border-2 border-white object-cover transition hover:-translate-y-0.5 dark:border-slate-950"
               />
             </div>
             <div>
-              
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                Used by 1k+ Trams
+              <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                Trusted by 1,000+ teams
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                4.9/5 average rating across product teams
               </p>
             </div>
           </div>
         </div>
-        <div className="relative">
-          <div className="absolute inset-0 z-[-1] rounded-lg bg-gradient-to-r from-[#661FFF] via-[#FF1994] to-[#2D73FF] blur-2xl opacity-50"></div>
-          <img
-            className="block h-auto w-full max-w-[560px]"
-            src={heroImage}
-            alt="Task management dashboard with a team"
-          />
+
+        <div className="relative lg:w-1/2 flex justify-center">
+          <div className="absolute -inset-2 z-[-1] rounded-2xl bg-gradient-to-r from-[#661FFF] via-[#FF1994] to-[#2D73FF] opacity-35 blur-2xl" />
+          <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/70 p-2 shadow-2xl shadow-indigo-950/10 backdrop-blur dark:border-slate-800 dark:bg-slate-900/70">
+            <img
+              className="block h-auto w-full max-w-[560px] rounded-xl"
+              src={heroImage}
+              alt="Task management dashboard with a team"
+            />
+          </div>
         </div>
       </div>
     </section>

@@ -32,7 +32,7 @@ const Footer = () => (
             About
           </Link>
           <Link
-            to="/workspace/overview"
+            to="/workspace"
             className="text-sm text-slate-300 transition hover:text-indigo-300"
           >
             Workspace

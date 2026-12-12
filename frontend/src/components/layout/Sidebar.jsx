@@ -23,7 +23,7 @@ import {
 const navigation = [
   { label: "Dashboard", to: "/workspace", icon: LayoutDashboard, end: true },
   { label: "Workspaces", to: "/workspace/workspaces", icon: Building2 },
-  { label: "Overview", to: "/workspace/overview", icon: LayoutDashboard },
+  // { label: "Overview", to: "/workspace/overview", icon: LayoutDashboard },
   { label: "My tasks", to: "/workspace/tasks", icon: CheckSquare },
   { label: "Projects", to: "/workspace/projects", icon: FolderKanban },
   { label: "Team", to: "/workspace/team", icon: Users },
@@ -65,7 +65,7 @@ const Sidebar = () => {
 
       <div className="p-4">
         <Link
-          to="/workspace/new"
+          to="/workspace/workspaces/new"
           className="flex w-full items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700"
         >
           <Plus size={18} />
