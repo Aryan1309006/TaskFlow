@@ -1,38 +1,51 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { CheckCircle2, Eye, EyeOff, LockKeyhole, Mail, Sparkles } from "lucide-react";
-import logoLight from "../../assets/logo/task-flow-light.svg";
-import logoDark from "../../assets/logo/task-flow-dark.svg";
-import ThemeToggle from "../ThemeToggle";
-import { ACCESS_TOKEN_STORAGE_KEY, apiRequest, readApiResponse } from "../../services/api";
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  Mail,
+  Sparkles,
+} from 'lucide-react';
+import logoLight from '../../assets/logo/task-flow-light.svg';
+import logoDark from '../../assets/logo/task-flow-dark.svg';
+import ThemeToggle from '../ThemeToggle';
+import {
+  ACCESS_TOKEN_STORAGE_KEY,
+  apiRequest,
+  readApiResponse,
+} from '../../services/api';
 
 export const Login = ({ theme, onToggleTheme }) => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setIsSubmitting(true);
-    setNotice("");
+    setNotice('');
 
     const formData = new FormData(event.currentTarget);
     try {
-      const response = await apiRequest("/auth/login", {
-        method: "POST",
+      const response = await apiRequest('/auth/login', {
+        method: 'POST',
         body: JSON.stringify({
-          email: formData.get("email"),
-          password: formData.get("password"),
+          email: formData.get('email'),
+          password: formData.get('password'),
         }),
       });
       const payload = await readApiResponse(response);
       const accessToken = payload.data?.accessToken;
       if (!accessToken) {
-        throw new Error("The sign-in response did not include an access token.");
+        throw new Error(
+          'The sign-in response did not include an access token.'
+        );
       }
       window.sessionStorage.setItem(ACCESS_TOKEN_STORAGE_KEY, accessToken);
-      navigate("/workspace");
+      navigate('/workspace');
     } catch (error) {
       setNotice(error.message);
     } finally {
@@ -64,9 +77,9 @@ export const Login = ({ theme, onToggleTheme }) => {
 
           <ul className="space-y-3.5 pt-2 text-sm text-indigo-50">
             {[
-              "Real-time project and task visibility",
-              "Dedicated workspaces for every team",
-              "Fast, distraction-free daily workflow",
+              'Real-time project and task visibility',
+              'Dedicated workspaces for every team',
+              'Fast, distraction-free daily workflow',
             ].map((item) => (
               <li key={item} className="flex items-center gap-3">
                 <CheckCircle2 size={18} className="shrink-0 text-emerald-300" />
@@ -146,7 +159,7 @@ export const Login = ({ theme, onToggleTheme }) => {
                 <button
                   type="button"
                   onClick={() =>
-                    setNotice("Password reset is not connected yet.")
+                    setNotice('Password reset is not connected yet.')
                   }
                   className="text-sm font-medium text-violet-700 hover:text-violet-800 dark:text-violet-300 dark:hover:text-violet-200"
                 >
@@ -162,7 +175,7 @@ export const Login = ({ theme, onToggleTheme }) => {
                 <input
                   id="password"
                   name="password"
-                  type={showPassword ? "text" : "password"}
+                  type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
                   required
                   placeholder="Enter your password"
@@ -170,7 +183,7 @@ export const Login = ({ theme, onToggleTheme }) => {
                 />
                 <button
                   type="button"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                   aria-pressed={showPassword}
                   onClick={() => setShowPassword((visible) => !visible)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 transition hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-violet-500 dark:hover:text-slate-200"
@@ -189,7 +202,7 @@ export const Login = ({ theme, onToggleTheme }) => {
               disabled={isSubmitting}
               className="flex h-12 w-full items-center justify-center rounded-lg bg-violet-600 px-4 text-sm font-semibold text-white transition hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
             >
-              {isSubmitting ? "Signing in..." : "Sign in"}
+              {isSubmitting ? 'Signing in...' : 'Sign in'}
             </button>
           </form>
 
@@ -204,14 +217,10 @@ export const Login = ({ theme, onToggleTheme }) => {
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
-              onClick={() => setNotice("Google sign-in is not connected yet.")}
+              onClick={() => setNotice('Google sign-in is not connected yet.')}
               className="flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-violet-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                className="size-5"
-              >
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5">
                 <path
                   fill="#4285F4"
                   d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.31v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.09Z"
@@ -233,7 +242,7 @@ export const Login = ({ theme, onToggleTheme }) => {
             </button>
             <button
               type="button"
-              onClick={() => setNotice("GitHub sign-in is not connected yet.")}
+              onClick={() => setNotice('GitHub sign-in is not connected yet.')}
               className="flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-violet-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               <svg
@@ -248,7 +257,7 @@ export const Login = ({ theme, onToggleTheme }) => {
           </div>
 
           <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
-            Don&apos;t have an account?{" "}
+            Don&apos;t have an account?{' '}
             <Link
               to="/register"
               className="font-semibold text-violet-600 hover:text-violet-700 dark:text-violet-400 dark:hover:text-violet-300"
@@ -261,12 +270,10 @@ export const Login = ({ theme, onToggleTheme }) => {
             role="status"
             aria-live="polite"
             className={`mt-5 min-h-5 text-center text-sm ${
-              notice
-                ? "text-amber-700 dark:text-amber-300"
-                : "text-transparent"
+              notice ? 'text-amber-700 dark:text-amber-300' : 'text-transparent'
             }`}
           >
-            {notice || " "}
+            {notice || ' '}
           </p>
         </div>
       </section>

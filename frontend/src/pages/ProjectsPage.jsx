@@ -1,55 +1,55 @@
-import { useMemo, useState } from "react";
-import { CalendarDays, FolderKanban, Plus, Search, X } from "lucide-react";
-import { Link } from "react-router-dom";
+import { useMemo, useState } from 'react';
+import { CalendarDays, FolderKanban, Plus, Search, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import {
   getMockProjects,
   saveMockProject,
   workplaceMockData,
-} from "../../assets/data/workplaceMockData";
-import { workspaces } from "./Workspaces";
+} from '../assets/data/workplaceMockData';
+import { workspaces } from './Workspaces';
 
 const projectStatuses = [
-  "planning",
-  "active",
-  "on-hold",
-  "completed",
-  "archived",
+  'planning',
+  'active',
+  'on-hold',
+  'completed',
+  'archived',
 ];
 
 const statusStyles = {
-  planning: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+  planning: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
   active:
-    "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
-  "on-hold":
-    "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
-  completed: "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300",
+    'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
+  'on-hold':
+    'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
+  completed: 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
 };
 
-function Projects() {
+function ProjectsPage() {
   const [projects, setProjects] = useState(getMockProjects);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState('');
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const [formError, setFormError] = useState("");
+  const [formError, setFormError] = useState('');
   const [formData, setFormData] = useState({
-    name: "",
-    description: "",
-    status: "planning",
-    dueDate: "",
+    name: '',
+    description: '',
+    status: 'planning',
+    dueDate: '',
   });
 
   const demoWorkspace = workspaces.find(
-    ({ name }) => name === workplaceMockData.workspace.name,
+    ({ name }) => name === workplaceMockData.workspace.name
   );
-  const projectWorkspaceId = demoWorkspace?.id ?? "development";
+  const projectWorkspaceId = demoWorkspace?.id ?? 'development';
 
   const visibleProjects = useMemo(
     () =>
       projects.filter((project) =>
         `${project.name} ${project.description}`
           .toLowerCase()
-          .includes(search.toLowerCase()),
+          .includes(search.toLowerCase())
       ),
-    [projects, search],
+    [projects, search]
   );
 
   const handleSubmit = (event) => {
@@ -57,18 +57,18 @@ function Projects() {
     const name = formData.name.trim();
 
     if (!name) {
-      setFormError("Project name is required.");
+      setFormError('Project name is required.');
       return;
     }
 
     if (name.length > 120 || formData.description.length > 2000) {
-      setFormError("Project name or description exceeds the allowed length.");
+      setFormError('Project name or description exceeds the allowed length.');
       return;
     }
 
     const now = new Date().toISOString();
     const project = {
-      _id: Date.now().toString(16).padStart(24, "0"),
+      _id: Date.now().toString(16).padStart(24, '0'),
       name,
       description: formData.description.trim(),
       workspace: workplaceMockData.workspace._id,
@@ -77,7 +77,7 @@ function Projects() {
       ...(formData.dueDate
         ? {
             dueDate: new Date(
-              `${formData.dueDate}T00:00:00.000Z`,
+              `${formData.dueDate}T00:00:00.000Z`
             ).toISOString(),
           }
         : {}),
@@ -88,12 +88,12 @@ function Projects() {
     saveMockProject(project);
     setProjects((currentProjects) => [...currentProjects, project]);
     setFormData({
-      name: "",
-      description: "",
-      status: "planning",
-      dueDate: "",
+      name: '',
+      description: '',
+      status: 'planning',
+      dueDate: '',
     });
-    setFormError("");
+    setFormError('');
     setIsAddDialogOpen(false);
   };
 
@@ -111,7 +111,7 @@ function Projects() {
         <button
           type="button"
           onClick={() => {
-            setFormError("");
+            setFormError('');
             setIsAddDialogOpen(true);
           }}
           className="inline-flex h-10 items-center gap-2 rounded-lg bg-violet-600 px-4 text-sm font-semibold text-white transition hover:bg-violet-700"
@@ -123,8 +123,8 @@ function Projects() {
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-slate-500 dark:text-slate-400">
-          {visibleProjects.length}{" "}
-          {visibleProjects.length === 1 ? "project" : "projects"}
+          {visibleProjects.length}{' '}
+          {visibleProjects.length === 1 ? 'project' : 'projects'}
         </p>
         <label className="relative">
           <Search
@@ -149,10 +149,10 @@ function Projects() {
         >
           {visibleProjects.map((project) => {
             const projectTasks = workplaceMockData.tasks.filter(
-              (task) => task.project === project._id,
+              (task) => task.project === project._id
             );
             const completedTasks = projectTasks.filter(
-              (task) => task.status === "done",
+              (task) => task.status === 'done'
             ).length;
             const progress = projectTasks.length
               ? Math.round((completedTasks / projectTasks.length) * 100)
@@ -180,7 +180,7 @@ function Projects() {
                 </div>
 
                 <p className="mt-4 line-clamp-2 min-h-10 text-sm text-slate-600 dark:text-slate-400">
-                  {project.description || "No project description."}
+                  {project.description || 'No project description.'}
                 </p>
 
                 <div className="mt-4">
@@ -203,7 +203,7 @@ function Projects() {
                     <CalendarDays size={14} aria-hidden="true" />
                     {project.dueDate
                       ? new Date(project.dueDate).toLocaleDateString()
-                      : "No due date"}
+                      : 'No due date'}
                   </span>
                   <Link
                     to={`/workspace/${projectWorkspaceId}/projects/${project._id}`}
@@ -220,12 +220,12 @@ function Projects() {
         <div className="flex min-h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-5 text-center dark:border-slate-700 dark:bg-slate-900">
           <FolderKanban size={30} className="mb-3 text-slate-300" />
           <h2 className="font-semibold text-slate-800 dark:text-slate-100">
-            {search ? "No matching projects" : "No projects yet"}
+            {search ? 'No matching projects' : 'No projects yet'}
           </h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {search
-              ? "Try another search term."
-              : "Add a project to start organizing tasks."}
+              ? 'Try another search term.'
+              : 'Add a project to start organizing tasks.'}
           </p>
         </div>
       )}
@@ -352,4 +352,4 @@ function Projects() {
   );
 }
 
-export default Projects;
+export default ProjectsPage;

@@ -1,27 +1,29 @@
-import { GripVertical, Plus, Trash2 } from "lucide-react";
+import { GripVertical, Plus, Trash2 } from 'lucide-react';
 
 const columns = [
-  { id: "todo", title: "To Do" },
-  { id: "in-progress", title: "In Progress" },
-  { id: "in-review", title: "Review" },
-  { id: "done", title: "Done" },
+  { id: 'todo', title: 'To Do' },
+  { id: 'in-progress', title: 'In Progress' },
+  { id: 'in-review', title: 'Review' },
+  { id: 'done', title: 'Done' },
 ];
 
 const avatarStyles = {
-  violet: "bg-violet-100 text-violet-700",
-  rose: "bg-rose-100 text-rose-700",
-  amber: "bg-amber-100 text-amber-700",
-  emerald: "bg-emerald-100 text-emerald-700",
-  blue: "bg-blue-100 text-blue-700",
+  violet: 'bg-violet-100 text-violet-700',
+  rose: 'bg-rose-100 text-rose-700',
+  amber: 'bg-amber-100 text-amber-700',
+  emerald: 'bg-emerald-100 text-emerald-700',
+  blue: 'bg-blue-100 text-blue-700',
 };
 
 function EmptyTaskState({ onTaskCreate }) {
   return (
     <div className="flex min-h-40 flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 px-4 text-center dark:border-slate-700">
-      <p className="text-sm font-medium text-slate-600 dark:text-slate-300">No tasks yet</p>
+      <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
+        No tasks yet
+      </p>
       <button
         type="button"
-        onClick={() => onTaskCreate?.({ status: "todo" })}
+        onClick={() => onTaskCreate?.({ status: 'todo' })}
         className="mt-2 text-xs font-medium text-violet-600 hover:text-violet-700"
       >
         + Add Task
@@ -32,12 +34,12 @@ function EmptyTaskState({ onTaskCreate }) {
 
 function BoardTab({ tasks = [], onTaskCreate, onTaskMove, onTaskDelete }) {
   const handleDragStart = (event, taskId) => {
-    event.dataTransfer.setData("taskId", String(taskId));
+    event.dataTransfer.setData('taskId', String(taskId));
   };
 
   const handleDrop = (event, status) => {
     event.preventDefault();
-    const taskId = event.dataTransfer.getData("taskId");
+    const taskId = event.dataTransfer.getData('taskId');
     onTaskMove?.(taskId, { status });
   };
 
@@ -64,15 +66,13 @@ function BoardTab({ tasks = [], onTaskCreate, onTaskMove, onTaskDelete }) {
 
             {columnTasks.length === 0 ? (
               <EmptyTaskState
-                onTaskCreate={() =>
-                  onTaskCreate?.({ status: column.id })
-                }
+                onTaskCreate={() => onTaskCreate?.({ status: column.id })}
               />
             ) : (
               columnTasks.map((task) => {
                 const taskId = task.id ?? task._id;
                 const assigneeName =
-                  typeof task.assignee === "object"
+                  typeof task.assignee === 'object'
                     ? task.assignee?.name
                     : task.assignee;
 
@@ -107,11 +107,11 @@ function BoardTab({ tasks = [], onTaskCreate, onTaskMove, onTaskDelete }) {
                           className={`grid size-6 place-items-center rounded-full text-[9px] font-bold ${avatarStyles[task.color] ?? avatarStyles.violet}`}
                         >
                           {assigneeName
-                            .split(" ")
+                            .split(' ')
                             .map((part) => part[0])
-                            .join("")
+                            .join('')
                             .slice(0, 2)
-                              .toUpperCase()}
+                            .toUpperCase()}
                         </span>
                         <span className="truncate">{assigneeName}</span>
                       </div>

@@ -1,5 +1,5 @@
-import { Bell, Search } from "lucide-react";
-import ThemeToggle from "../ThemeToggle";
+import { Bell, Search } from 'lucide-react';
+import ThemeToggle from '../ThemeToggle';
 
 const Navbar = ({ theme, onToggleTheme }) => (
   <header className="flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 transition-colors sm:px-6 lg:px-8 dark:border-slate-800 dark:bg-slate-900 sticky top-0">

@@ -9,6 +9,7 @@ const {
   allProjectMember: allProjectMemberService,
   addProjectMember: addProjectMemberService,
   removeMember: removeMemberService,
+  leaveProject: leaveProjectService,
 } = require("../services/project.service");
 
 const createProject = asyncHandler(async (req, res) => {
@@ -79,6 +80,11 @@ const removeMember = asyncHandler(async (req, res) => {
   res.status(200).json(new ApiResponse(200, member, "Project member removed"));
 });
 
+const leaveProject = asyncHandler(async (req, res) => {
+  const member = await leaveProjectService(req.params.projectId, req.user._id);
+  res.status(200).json(new ApiResponse(200, member, "Left project"));
+});
+
 module.exports = {
   createProject,
   listWorkspaceProjects,
@@ -88,4 +94,5 @@ module.exports = {
   allProjectMember,
   addProjectMember,
   removeMember,
+  leaveProject,
 };

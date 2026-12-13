@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 import {
   Briefcase,
   Building2,
@@ -14,25 +14,25 @@ import {
   Sparkles,
   UsersRound,
   X,
-} from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
-import workplaceIllustration from "../../assets/workplace/workspace form.png";
-import { apiRequest, readApiResponse } from "../../services/api";
+} from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import workplaceIllustration from '../assets/workplace/workspace form.png';
+import { apiRequest, readApiResponse } from '../services/api';
 
 const iconOptions = [
-  { value: "briefcase", label: "Briefcase", Icon: Briefcase },
-  { value: "users", label: "Team", Icon: UsersRound },
-  { value: "rocket", label: "Rocket", Icon: Rocket },
-  { value: "code", label: "Code", Icon: Code2 },
-  { value: "palette", label: "Design", Icon: Palette },
-  { value: "building", label: "Building", Icon: Building2 },
+  { value: 'briefcase', label: 'Briefcase', Icon: Briefcase },
+  { value: 'users', label: 'Team', Icon: UsersRound },
+  { value: 'rocket', label: 'Rocket', Icon: Rocket },
+  { value: 'code', label: 'Code', Icon: Code2 },
+  { value: 'palette', label: 'Design', Icon: Palette },
+  { value: 'building', label: 'Building', Icon: Building2 },
 ];
 
 const colorOptions = [
-  { value: "#6D4AFF", label: "Violet" },
-  { value: "#3B82F6", label: "Blue" },
-  { value: "#22C55E", label: "Green" },
-  { value: "#F97316", label: "Orange" },
+  { value: '#6D4AFF', label: 'Violet' },
+  { value: '#3B82F6', label: 'Blue' },
+  { value: '#22C55E', label: 'Green' },
+  { value: '#F97316', label: 'Orange' },
 ];
 
 const isValidEmail = (email) =>
@@ -41,14 +41,14 @@ const isValidEmail = (email) =>
 const WorkplaceForm = () => {
   const navigate = useNavigate();
   const [form, setForm] = useState({
-    name: "",
-    description: "",
-    icon: "briefcase",
-    color: "#6D4AFF",
-    visibility: "private",
-    status: "active",
+    name: '',
+    description: '',
+    icon: 'briefcase',
+    color: '#6D4AFF',
+    visibility: 'private',
+    status: 'active',
   });
-  const [emailInput, setEmailInput] = useState("");
+  const [emailInput, setEmailInput] = useState('');
   const [inviteEmails, setInviteEmails] = useState([]);
   const [pendingInvites, setPendingInvites] = useState([]);
   const [createdWorkspace, setCreatedWorkspace] = useState(null);
@@ -57,18 +57,18 @@ const WorkplaceForm = () => {
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    document.body.style.overflow = 'hidden';
 
     const handleEscape = (event) => {
-      if (event.key === "Escape" && !isSubmitting) {
-        navigate("/workspace");
+      if (event.key === 'Escape' && !isSubmitting) {
+        navigate('/workspace');
       }
     };
 
-    window.addEventListener("keydown", handleEscape);
+    window.addEventListener('keydown', handleEscape);
     return () => {
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleEscape);
+      window.removeEventListener('keydown', handleEscape);
     };
   }, [isSubmitting, navigate]);
 
@@ -85,18 +85,21 @@ const WorkplaceForm = () => {
     const email = emailInput.trim().toLowerCase();
     if (!isValidEmail(email)) {
       setNotice({
-        type: "error",
-        message: "Enter a valid email address (50 characters or fewer).",
+        type: 'error',
+        message: 'Enter a valid email address (50 characters or fewer).',
       });
       return;
     }
     if (inviteEmails.includes(email)) {
-      setNotice({ type: "error", message: "That email has already been added." });
+      setNotice({
+        type: 'error',
+        message: 'That email has already been added.',
+      });
       return;
     }
 
     setInviteEmails((emails) => [...emails, email]);
-    setEmailInput("");
+    setEmailInput('');
     setNotice(null);
   };
 
@@ -106,16 +109,16 @@ const WorkplaceForm = () => {
         const response = await apiRequest(
           `/workspaces/${workspace._id}/invitations`,
           {
-            method: "POST",
-            body: JSON.stringify({ email, role: "member" }),
-          },
+            method: 'POST',
+            body: JSON.stringify({ email, role: 'member' }),
+          }
         );
         await readApiResponse(response);
         return email;
-      }),
+      })
     );
     const failedEmails = results.flatMap((result, index) =>
-      result.status === "rejected" ? [emails[index]] : [],
+      result.status === 'rejected' ? [emails[index]] : []
     );
     setPendingInvites(failedEmails);
     return {
@@ -130,46 +133,46 @@ const WorkplaceForm = () => {
     setNotice(null);
 
     try {
-      const response = await apiRequest("/workspaces", {
-        method: "POST",
+      const response = await apiRequest('/workspaces', {
+        method: 'POST',
         body: JSON.stringify(form),
       });
       const payload = await readApiResponse(response);
       const workspace = payload.data;
       if (!workspace?._id) {
-        throw new Error("Workspace was created, but its ID was not returned.");
+        throw new Error('Workspace was created, but its ID was not returned.');
       }
 
       setCreatedWorkspace(workspace);
       if (inviteEmails.length === 0) {
         setNotice({
-          type: "success",
-          message: "Workspace created successfully.",
+          type: 'success',
+          message: 'Workspace created successfully.',
         });
         return;
       }
 
       const { sentCount, failedEmails } = await sendInvitations(
         workspace,
-        inviteEmails,
+        inviteEmails
       );
       if (failedEmails.length > 0) {
         setNotice({
-          type: "warning",
-          message: `Workspace created. ${sentCount} invitation(s) sent; failed for: ${failedEmails.join(", ")}.`,
+          type: 'warning',
+          message: `Workspace created. ${sentCount} invitation(s) sent; failed for: ${failedEmails.join(', ')}.`,
         });
       } else {
         setNotice({
-          type: "success",
+          type: 'success',
           message: `Workspace created and ${sentCount} invitation(s) sent.`,
         });
       }
     } catch (error) {
       setNotice({
-        type: "error",
+        type: 'error',
         message:
           error.status === 401
-            ? "Sign in before creating a workspace or sending invitations."
+            ? 'Sign in before creating a workspace or sending invitations.'
             : error.message,
       });
     } finally {
@@ -187,32 +190,33 @@ const WorkplaceForm = () => {
     try {
       const { sentCount, failedEmails } = await sendInvitations(
         createdWorkspace,
-        pendingInvites,
+        pendingInvites
       );
       setNotice(
         failedEmails.length > 0
           ? {
-              type: "warning",
-              message: `Sent ${sentCount} invitation(s). Still unable to send to: ${failedEmails.join(", ")}.`,
+              type: 'warning',
+              message: `Sent ${sentCount} invitation(s). Still unable to send to: ${failedEmails.join(', ')}.`,
             }
           : {
-              type: "success",
-              message: "All pending invitations were sent.",
-            },
+              type: 'success',
+              message: 'All pending invitations were sent.',
+            }
       );
     } catch (error) {
-      setNotice({ type: "error", message: error.message });
+      setNotice({ type: 'error', message: error.message });
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const noticeStyle = {
-    error: "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300",
+    error:
+      'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300',
     warning:
-      "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-300",
+      'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-300',
     success:
-      "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300",
+      'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300',
   };
 
   return (
@@ -220,7 +224,7 @@ const WorkplaceForm = () => {
       className="fixed inset-0 z-50 grid place-items-center bg-slate-950/55 p-3 backdrop-blur-sm sm:p-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !isSubmitting) {
-          navigate("/workspace");
+          navigate('/workspace');
         }
       }}
     >
@@ -233,7 +237,7 @@ const WorkplaceForm = () => {
         <button
           type="button"
           aria-label="Close workspace form"
-          onClick={() => navigate("/workspace/workspaces")}
+          onClick={() => navigate('/workspace/workspaces')}
           disabled={isSubmitting}
           className="absolute right-4 top-4 z-10 grid size-9 place-items-center rounded-full border border-slate-200 bg-white/90 text-slate-500 shadow-sm transition hover:bg-slate-100 hover:text-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
         >
@@ -267,9 +271,9 @@ const WorkplaceForm = () => {
               className={`mt-6 rounded-xl border px-4 py-3 text-sm ${noticeStyle[notice.type]}`}
             >
               <p>{notice.message}</p>
-              {notice.type === "error" &&
+              {notice.type === 'error' &&
                 createdWorkspace === null &&
-                notice.message.includes("Sign in") && (
+                notice.message.includes('Sign in') && (
                   <Link
                     to="/login"
                     className="mt-1 inline-block font-semibold underline underline-offset-2"
@@ -290,7 +294,7 @@ const WorkplaceForm = () => {
                   {(() => {
                     const CreatedIcon =
                       iconOptions.find(
-                        (option) => option.value === createdWorkspace.icon,
+                        (option) => option.value === createdWorkspace.icon
                       )?.Icon || Briefcase;
                     return <CreatedIcon size={20} />;
                   })()}
@@ -318,7 +322,7 @@ const WorkplaceForm = () => {
                 )}
                 <button
                   type="button"
-                  onClick={() => navigate("/workspace")}
+                  onClick={() => navigate('/workspace')}
                   className="inline-flex h-11 items-center gap-2 rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white transition hover:bg-violet-700"
                 >
                   Open workspace
@@ -411,8 +415,8 @@ const WorkplaceForm = () => {
                         }
                         className={`grid size-7 place-items-center rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 ${
                           form.color === value
-                            ? "ring-2 ring-slate-400 ring-offset-2 dark:ring-slate-300 dark:ring-offset-slate-900"
-                            : "hover:scale-110"
+                            ? 'ring-2 ring-slate-400 ring-offset-2 dark:ring-slate-300 dark:ring-offset-slate-900'
+                            : 'hover:scale-110'
                         }`}
                         style={{ backgroundColor: value }}
                       >
@@ -436,7 +440,7 @@ const WorkplaceForm = () => {
                       type="radio"
                       name="visibility"
                       value="private"
-                      checked={form.visibility === "private"}
+                      checked={form.visibility === 'private'}
                       onChange={updateForm}
                       className="size-4 accent-violet-600"
                     />
@@ -449,7 +453,7 @@ const WorkplaceForm = () => {
                       type="radio"
                       name="visibility"
                       value="public"
-                      checked={form.visibility === "public"}
+                      checked={form.visibility === 'public'}
                       onChange={updateForm}
                       className="size-4 accent-violet-600"
                     />
@@ -461,9 +465,9 @@ const WorkplaceForm = () => {
                   </label>
                 </div>
                 <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                  {form.visibility === "private"
-                    ? "Only workspace members can view its details."
-                    : "Anyone can view workspace details; membership is still required to collaborate."}
+                  {form.visibility === 'private'
+                    ? 'Only workspace members can view its details.'
+                    : 'Anyone can view workspace details; membership is still required to collaborate.'}
                 </p>
               </fieldset>
 
@@ -502,7 +506,7 @@ const WorkplaceForm = () => {
                     value={emailInput}
                     onChange={(event) => setEmailInput(event.target.value)}
                     onKeyDown={(event) => {
-                      if (event.key === "Enter") {
+                      if (event.key === 'Enter') {
                         event.preventDefault();
                         addInvite();
                       }
@@ -533,7 +537,7 @@ const WorkplaceForm = () => {
                           aria-label={`Remove ${email}`}
                           onClick={() =>
                             setInviteEmails((emails) =>
-                              emails.filter((item) => item !== email),
+                              emails.filter((item) => item !== email)
                             )
                           }
                           className="grid size-5 place-items-center rounded-full text-slate-500 hover:bg-slate-200 hover:text-slate-800 dark:hover:bg-slate-700 dark:hover:text-white"
@@ -549,7 +553,7 @@ const WorkplaceForm = () => {
               <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end dark:border-slate-800">
                 <button
                   type="button"
-                  onClick={() => navigate("/workspace")}
+                  onClick={() => navigate('/workspace')}
                   className="h-11 rounded-xl border border-slate-200 px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   Cancel

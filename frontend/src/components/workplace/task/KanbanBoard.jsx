@@ -1,47 +1,62 @@
-import { useEffect, useState } from "react";
-import { Plus, Trash2, GripVertical } from "lucide-react";
+import { useState } from 'react';
+import { Plus, Trash2, GripVertical } from 'lucide-react';
 
-function KanbanBoard({ data = [] }) {
-  const [tasks, setTasks] = useState(data);
+const EMPTY_TASKS = [];
 
-  const [newTask, setNewTask] = useState("");
+function KanbanBoard({ data = EMPTY_TASKS }) {
+  const [boardState, setBoardState] = useState(() => ({
+    data,
+    tasks: data,
+  }));
+  const [newTask, setNewTask] = useState('');
+
+  if (boardState.data !== data) {
+    setBoardState({ data, tasks: data });
+  }
+
+  const tasks = boardState.tasks;
+
+  const updateTasks = (update) => {
+    setBoardState((currentState) => ({
+      data,
+      tasks: update(currentState.data === data ? currentState.tasks : data),
+    }));
+  };
 
   const columns = [
-    { id: "todo", title: "To Do" },
-    { id: "in-progress", title: "In Progress" },
-    { id: "done", title: "Done" },
+    { id: 'todo', title: 'To Do' },
+    { id: 'in-progress', title: 'In Progress' },
+    { id: 'done', title: 'Done' },
   ];
-
-  useEffect(() => {
-    setTasks(data);
-  }, [data]);
 
   // Add Task
   const addTask = () => {
     if (!newTask.trim()) return;
 
-    setTasks([
-      ...tasks,
+    updateTasks((currentTasks) => [
+      ...currentTasks,
       {
         id: Date.now(),
         title: newTask,
-        status: "todo",
+        status: 'todo',
       },
     ]);
 
-    setNewTask("");
+    setNewTask('');
   };
 
   // Delete Task
   const deleteTask = (id) => {
-    setTasks(
-      tasks.filter((task) => String(task.id ?? task._id) !== String(id)),
+    updateTasks((currentTasks) =>
+      currentTasks.filter((task) => String(task.id ?? task._id) !== String(id))
     );
   };
 
   // Start Dragging
   const handleDragStart = (e, id) => {
-    e.dataTransfer.setData("taskId", String(id));
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', String(id));
+    e.dataTransfer.setData('taskId', String(id));
   };
 
   // Allow Drop
@@ -53,14 +68,14 @@ function KanbanBoard({ data = [] }) {
   const handleDrop = (e, status) => {
     e.preventDefault();
 
-    const id = e.dataTransfer.getData("taskId");
+    const id =
+      e.dataTransfer.getData('taskId') || e.dataTransfer.getData('text/plain');
+    if (!id) return;
 
-    setTasks((prevTasks) =>
-      prevTasks.map((task) =>
-        String(task.id ?? task._id) === id
-          ? { ...task, status }
-          : task,
-      ),
+    updateTasks((currentTasks) =>
+      currentTasks.map((task) =>
+        String(task.id ?? task._id) === id ? { ...task, status } : task
+      )
     );
   };
 
@@ -75,7 +90,7 @@ function KanbanBoard({ data = [] }) {
           placeholder="Enter new task..."
           value={newTask}
           onChange={(e) => setNewTask(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && addTask()}
+          onKeyDown={(e) => e.key === 'Enter' && addTask()}
           className="border rounded-lg p-3 flex-1 outline-none"
         />
 
@@ -105,9 +120,7 @@ function KanbanBoard({ data = [] }) {
                 <div
                   key={task.id ?? task._id}
                   draggable
-                  onDragStart={(e) =>
-                    handleDragStart(e, task.id ?? task._id)
-                  }
+                  onDragStart={(e) => handleDragStart(e, task.id ?? task._id)}
                   className="bg-white p-4 rounded-lg shadow-sm mb-3 cursor-grab active:cursor-grabbing hover:shadow-md transition"
                 >
                   <div className="flex justify-between items-center">

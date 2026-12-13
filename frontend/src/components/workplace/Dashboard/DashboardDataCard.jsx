@@ -1,5 +1,5 @@
-import { ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const DashboardDataCard = ({ title, number, to, icon: Icon }) => (
   <Link
@@ -18,11 +18,11 @@ const DashboardDataCard = ({ title, number, to, icon: Icon }) => (
     </div>
     <p className="mt-4 truncate text-2xl font-bold text-slate-950 dark:text-white sm:text-3xl">
       {number}
-      {title === "Completion" && "%"}
+      {title === 'Completion' && '%'}
     </p>
     <h3 className="mt-1 truncate text-sm font-medium text-slate-600 dark:text-slate-400">
       {title}
     </h3>
   </Link>
 );
-export default DashboardDataCard
+export default DashboardDataCard;

@@ -300,6 +300,29 @@ const removeMember = async (projectId, requesterId, userId) => {
   return removedMember;
 };
 
+const leaveProject = async (projectId, userId) => {
+  requireObjectId(projectId, "project ID");
+  requireObjectId(userId, "user ID");
+
+  const project = await Project.findById(projectId);
+  if (!project) {
+    throw createError(404, "Project not found");
+  }
+
+  if (project.owner.toString() === userId.toString()) {
+    throw createError(400, "The project owner cannot leave the project");
+  }
+
+  const removedMember = await ProjectMember.findOneAndDelete({
+    project: projectId,
+    user: userId,
+  });
+  if (!removedMember) {
+    throw createError(404, "Project member not found");
+  }
+  return removedMember;
+};
+
 module.exports = {
   createProject,
   listWorkspaceProjects,
@@ -309,4 +332,5 @@ module.exports = {
   allProjectMember,
   addProjectMember,
   removeMember,
+  leaveProject,
 };

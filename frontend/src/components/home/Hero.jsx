@@ -1,6 +1,6 @@
-import { ArrowRight, Sparkles, Video } from "lucide-react";
-import { Link } from "react-router-dom";
-import heroImage from "../../assets/Hero.png";
+import { ArrowRight, Sparkles, Video } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import heroImage from '../../assets/Hero.png';
 
 const Hero = () => {
   return (
@@ -25,7 +25,7 @@ const Hero = () => {
           </div>
 
           <h1 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl md:text-[56px] md:leading-[1.15] max-w-xl bg-gradient-to-r from-slate-900 via-slate-800 to-slate-600 bg-clip-text text-transparent dark:from-white dark:via-slate-100 dark:to-slate-400">
-            Plan. Organize.{" "}
+            Plan. Organize.{' '}
             <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent dark:from-indigo-400 dark:to-violet-400">
               Achieve.
             </span>

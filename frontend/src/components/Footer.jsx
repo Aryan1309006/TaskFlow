@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from 'react-router-dom';
 
 const Footer = () => (
   <footer className="border-t border-slate-800 bg-slate-900 px-6 py-10 text-slate-300 transition-colors sm:px-8 dark:bg-slate-950">
@@ -18,7 +18,10 @@ const Footer = () => (
           </p>
         </div>
 
-        <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-6">
+        <nav
+          aria-label="Footer navigation"
+          className="flex flex-wrap items-center gap-6"
+        >
           <Link
             to="/#features"
             className="text-sm text-slate-300 transition hover:text-indigo-300"

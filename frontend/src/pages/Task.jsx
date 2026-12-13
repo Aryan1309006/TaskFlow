@@ -1,50 +1,122 @@
-import { useState } from "react";
-import { ChevronDown, Plus, Search, UserPlus } from "lucide-react";
-import { Link } from "react-router-dom";
-import BoardTab from "./task/BoardTab";
-import ListTab from "./task/ListTab";
-import TimelineTab from "./task/TimelineTab";
-import FilesTab from "./task/FilesTab";
-import SettingsTab from "./task/SettingsTab";
+import { useState } from 'react';
+import { ChevronDown, Plus, Search, UserPlus } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import BoardTab from '../components/workplace/task/BoardTab';
+import ListTab from '../components/workplace/task/ListTab';
+import TimelineTab from '../components/workplace/task/TimelineTab';
+import FilesTab from '../components/workplace/task/FilesTab';
+import SettingsTab from '../components/workplace/task/SettingsTab';
 
 const demoTasks = [
-  { id: "1", title: "Implement authentication", status: "todo", assignee: "Alex", color: "violet" },
-  { id: "2", title: "Design review", status: "todo", assignee: "Designe request", color: "amber" },
-  { id: "3", title: "Design dashboard", status: "in-progress", assignee: "Sarah", color: "rose" },
-  { id: "4", title: "Mobile responsive", status: "in-progress", assignee: "Unstified", color: "violet" },
-  { id: "5", title: "Fix API", status: "in-progress", assignee: "Mike", color: "emerald" },
-  { id: "6", title: "Update documentation", status: "in-review", assignee: "Jordan Davis", color: "blue" },
-  { id: "7", title: "Final testing", status: "done", assignee: "QA team", color: "emerald" },
+  {
+    id: '1',
+    title: 'Implement authentication',
+    status: 'todo',
+    assignee: 'Alex',
+    color: 'violet',
+  },
+  {
+    id: '2',
+    title: 'Design review',
+    status: 'todo',
+    assignee: 'Designe request',
+    color: 'amber',
+  },
+  {
+    id: '3',
+    title: 'Design dashboard',
+    status: 'in-progress',
+    assignee: 'Sarah',
+    color: 'rose',
+  },
+  {
+    id: '4',
+    title: 'Mobile responsive',
+    status: 'in-progress',
+    assignee: 'Unstified',
+    color: 'violet',
+  },
+  {
+    id: '5',
+    title: 'Fix API',
+    status: 'in-progress',
+    assignee: 'Mike',
+    color: 'emerald',
+  },
+  {
+    id: '6',
+    title: 'Update documentation',
+    status: 'in-review',
+    assignee: 'Jordan Davis',
+    color: 'blue',
+  },
+  {
+    id: '7',
+    title: 'Final testing',
+    status: 'done',
+    assignee: 'QA team',
+    color: 'emerald',
+  },
 ];
 
 const tabs = [
-  { id: "board", label: "Board" },
-  { id: "list", label: "List" },
-  { id: "timeline", label: "Timeline" },
-  { id: "files", label: "Files" },
-  { id: "settings", label: "Settings" },
+  { id: 'board', label: 'Board' },
+  { id: 'list', label: 'List' },
+  { id: 'timeline', label: 'Timeline' },
+  { id: 'files', label: 'Files' },
+  { id: 'settings', label: 'Settings' },
 ];
 
 function Task({
   tasks = demoTasks,
   workspace,
   project,
+  pageTitle,
   onTaskCreate,
   onTaskMove,
   onTaskDelete,
 }) {
-  const [activeTab, setActiveTab] = useState("board");
-  const [search, setSearch] = useState("");
+  const [activeTab, setActiveTab] = useState('board');
+  const [search, setSearch] = useState('');
+  const navigate = useNavigate();
+  const title = pageTitle ?? project?.name ?? 'TaskFlow Website';
+
+  const handleTaskCreate = (options = {}) => {
+    if (onTaskCreate) {
+      onTaskCreate(options);
+      return;
+    }
+
+    const projectBoardPath =
+      workspace && project
+        ? `/workspace/${workspace.id}/projects/${project._id}`
+        : '/workspace/tasks';
+
+    navigate(
+      project && workspace
+        ? `${projectBoardPath}/tasks/new`
+        : '/workspace/tasks/new',
+      {
+        state: {
+          ...options,
+          projectId: project?._id,
+          returnTo: projectBoardPath,
+        },
+      }
+    );
+  };
 
   const filteredTasks = tasks.filter((task) =>
-    `${task.title ?? ""} ${task.assignee?.name ?? task.assignee ?? ""}`
+    `${task.title ?? ''} ${task.assignee?.name ?? task.assignee ?? ''}`
       .toLowerCase()
-      .includes(search.toLowerCase()),
+      .includes(search.toLowerCase())
   );
 
   const tabProps = {
     tasks: filteredTasks,
-    onTaskCreate,
+    workspace,
+    project,
+    onTaskCreate: handleTaskCreate,
     onTaskMove,
     onTaskDelete,
   };
@@ -60,24 +132,24 @@ function Task({
             {workspace.name}
           </Link>
         ) : (
-          <span>Projects</span>
+          <span>{pageTitle ? 'Workspace' : 'Projects'}</span>
         )}
         <span>/</span>
         <span className="font-medium text-slate-700 dark:text-slate-200">
-          {project?.name ?? "TaskFlow Website"}
+          {title}
         </span>
       </div>
 
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4 dark:border-slate-800">
         <h1 className="text-xl font-bold text-slate-950 dark:text-white">
-          {project?.name ?? "TaskFlow Website"}
+          {title}
         </h1>
 
         <div className="flex items-center gap-2">
           <button
             type="button"
             aria-label="Search tasks"
-            onClick={() => document.getElementById("task-search")?.focus()}
+            onClick={() => document.getElementById('task-search')?.focus()}
             className="grid size-9 place-items-center rounded-lg text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
           >
             <Search size={17} />
@@ -103,7 +175,7 @@ function Task({
 
           <button
             type="button"
-            onClick={() => onTaskCreate?.({ status: "todo" })}
+            onClick={() => handleTaskCreate({ status: 'todo' })}
             className="flex h-9 items-center gap-2 rounded-lg bg-violet-600 px-3 text-sm font-medium text-white transition hover:bg-violet-700"
           >
             <Plus size={16} />
@@ -113,7 +185,10 @@ function Task({
       </header>
 
       <div className="flex items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800">
-        <nav className="flex min-w-0 items-center gap-1 overflow-x-auto" aria-label="Task views">
+        <nav
+          className="flex min-w-0 items-center gap-1 overflow-x-auto"
+          aria-label="Task views"
+        >
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -121,8 +196,8 @@ function Task({
               onClick={() => setActiveTab(tab.id)}
               className={`border-b-2 px-4 py-3 text-sm font-medium transition ${
                 activeTab === tab.id
-                  ? "border-violet-600 text-violet-700 dark:text-violet-300"
-                  : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                  ? 'border-violet-600 text-violet-700 dark:text-violet-300'
+                  : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
               {tab.label}
@@ -147,11 +222,11 @@ function Task({
       </div>
 
       <div className="py-5">
-        {activeTab === "board" && <BoardTab {...tabProps} />}
-        {activeTab === "list" && <ListTab {...tabProps} />}
-        {activeTab === "timeline" && <TimelineTab {...tabProps} />}
-        {activeTab === "files" && <FilesTab {...tabProps} />}
-        {activeTab === "settings" && <SettingsTab {...tabProps} />}
+        {activeTab === 'board' && <BoardTab {...tabProps} />}
+        {activeTab === 'list' && <ListTab {...tabProps} />}
+        {activeTab === 'timeline' && <TimelineTab {...tabProps} />}
+        {activeTab === 'files' && <FilesTab {...tabProps} />}
+        {activeTab === 'settings' && <SettingsTab {...tabProps} />}
       </div>
     </div>
   );

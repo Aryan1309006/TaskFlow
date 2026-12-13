@@ -11,6 +11,7 @@ const {
   listWorkspaceMembers,
   updateWorkspaceMemberRole,
   removeWorkspaceMember,
+  leaveWorkspace,
   inviteWorkspaceMember,
 } = require("../controllers/workplace.controller");
 
@@ -72,6 +73,13 @@ router
   .route("/:workspaceId/members/:userId")
   .patch(verifyJWT, updateWorkspaceMemberRole)
   .delete(verifyJWT, removeWorkspaceMember);
+
+/**
+ * POST /api/workspaces/:workspaceId/leave
+ * Auth: Bearer/cookie JWT
+ * Action: authenticated member leaves the workspace (owner cannot leave).
+ */
+router.post("/:workspaceId/leave", verifyJWT, leaveWorkspace);
 
 /**
  * POST /api/workspaces/:workspaceId/invitations

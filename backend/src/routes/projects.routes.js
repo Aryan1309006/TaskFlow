@@ -7,6 +7,7 @@ const {
   allProjectMember,
   addProjectMember,
   removeMember,
+  leaveProject,
 } = require("../controllers/project.controller");
 
 const router = express.Router();
@@ -25,5 +26,7 @@ router
   .post(addProjectMember);
 
 router.route("/:projectId/members/:userId").all(verifyJWT).delete(removeMember);
+
+router.post("/:projectId/leave", verifyJWT, leaveProject);
 
 module.exports = router;

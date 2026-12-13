@@ -1,10 +1,12 @@
-import { Navigate, useParams } from "react-router-dom";
+import { Fragment } from 'react';
+import { Navigate, Outlet, useParams } from 'react-router-dom';
 import {
+  getMockTasks,
   getMockProjects,
   workplaceMockData,
-} from "../../assets/data/workplaceMockData";
-import Task from "./Task";
-import { workspaces } from "./Workspaces";
+} from '../assets/data/workplaceMockData';
+import Task from './Task';
+import { workspaces } from './Workspaces';
 
 function ProjectTasks() {
   const { workspaceId, projectId } = useParams();
@@ -19,11 +21,16 @@ function ProjectTasks() {
     return <Navigate to={`/workspace/${workspaceId}`} replace />;
   }
 
-  const projectTasks = workplaceMockData.tasks.filter(
-    (task) => task.project === project._id,
+  const projectTasks = getMockTasks().filter(
+    (task) => task.project === project._id
   );
 
-  return <Task workspace={workspace} project={project} tasks={projectTasks} />;
+  return (
+    <Fragment>
+      <Task workspace={workspace} project={project} tasks={projectTasks} />
+      <Outlet />
+    </Fragment>
+  );
 }
 
 export default ProjectTasks;

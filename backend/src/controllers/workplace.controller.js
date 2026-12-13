@@ -9,6 +9,7 @@ const {
   listWorkspaceMembers: listWorkspaceMembersService,
   updateMembersRole: updateMembersRoleService,
   removeWorkspaceMember: removeWorkspaceMemberService,
+  leaveWorkspace: leaveWorkspaceService,
   inviteWorkspaceMember: inviteWorkspaceMemberServices,
   validateInvitation: validateInvitationService,
   acceptInvitation: acceptInvitationService,
@@ -194,6 +195,20 @@ const declineInvitation = asyncHandler(async (req, res) => {
   res.status(200).json(new ApiResponse(200, invitation, "Invitation declined"));
 });
 
+/**
+ * POST /workspaces/:workspaceId/leave
+ * Allows the authenticated user to leave a workspace they are a member of.
+ */
+const leaveWorkspace = asyncHandler(async (req, res) => {
+  const removedMember = await leaveWorkspaceService(
+    req.params.workspaceId,
+    req.user._id
+  );
+  res
+    .status(200)
+    .json(new ApiResponse(200, removedMember, "Left workspace"));
+});
+
 module.exports = {
   createWorkspace,
   listWorkspaces,
@@ -203,6 +218,7 @@ module.exports = {
   listWorkspaceMembers,
   updateWorkspaceMemberRole,
   removeWorkspaceMember,
+  leaveWorkspace,
   inviteWorkspaceMember,
   validateInvitation,
   acceptInvitation,

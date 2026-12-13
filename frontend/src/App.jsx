@@ -1,56 +1,53 @@
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useState } from 'react';
 import {
   BrowserRouter,
   Navigate,
   Route,
   Routes,
   useLocation,
-} from "react-router-dom";
-import Footer from "./components/Footer";
-import HomePage from "./pages/HomePage";
-import WorkspaceLayout from "./components/layout/WorkspaceLayout";
-import { Login } from "./components/Auth/Login";
-import { Register } from "./components/Auth/Register";
-import Dashboard from "./pages/Dashboard";
-import WorkplaceForm from "./components/workplace/WorkplaceForm";
-import Workplace from "./components/workplace/Workplace";
-import ProjectTasks from "./components/workplace/ProjectTasks";
-import Projects from "./components/workplace/Projects";
-import Workspaces from "./components/workplace/Workspaces";
-import Task from "./components/workplace/Task";
-import NotFound from "./components/NotFound";
-
-const WorkspacePage = ({ title }) => (
-  <div>
-    <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
-      {title}
-    </h1>
-    <p className="mt-2 text-sm text-slate-500">
-      Your {title.toLowerCase()} will appear here.
-    </p>
-  </div>
-);
-
-
+} from 'react-router-dom';
+import Footer from './components/Footer';
+import HomePage from './pages/HomePage';
+import WorkspaceLayout from './components/layout/WorkspaceLayout';
+import { Login } from './components/Auth/Login';
+import { Register } from './components/Auth/Register';
+import {
+  ProtectedRoute,
+  PublicOnlyRoute,
+} from './components/Auth/ProtectedRoute';
+import Dashboard from './pages/Dashboard';
+import WorkplaceForm from './pages/WorkplaceForm';
+import Workplace from './pages/Workplace';
+import ProjectTasks from './pages/ProjectTasks';
+import Workspaces from './pages/Workspaces';
+import Task from './pages/Task';
+import Settings from './pages/Settings';
+import NotFound from './components/NotFound';
+import ProjectsPage from './pages/ProjectsPage';
+import TasksPage from './pages/TasksPage';
+import AddTask from './components/workplace/task/AddTask';
+import Profile from './pages/Profile';
+import Notifications from './pages/Notifications';
+import Team from './pages/Team';
 
 const AppFooter = () => {
   const { pathname } = useLocation();
-  return pathname.startsWith("/workspace") ? null : <Footer />;
+  return pathname.startsWith('/workspace') ? null : <Footer />;
 };
 
 const App = () => {
   const [theme, setTheme] = useState(() =>
-    document.documentElement.classList.contains("dark") ? "dark" : "light",
+    document.documentElement.classList.contains('dark') ? 'dark' : 'light'
   );
 
   useLayoutEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
+    document.documentElement.classList.toggle('dark', theme === 'dark');
     document.documentElement.style.colorScheme = theme;
-    window.localStorage.setItem("taskflow-theme", theme);
+    window.localStorage.setItem('taskflow-theme', theme);
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((currentTheme) => (currentTheme === "dark" ? "light" : "dark"));
+    setTheme((currentTheme) => (currentTheme === 'dark' ? 'light' : 'dark'));
   };
 
   return (
@@ -62,7 +59,11 @@ const App = () => {
         />
         <Route
           path="/login"
-          element={<Login theme={theme} onToggleTheme={toggleTheme} />}
+          element={
+            <PublicOnlyRoute>
+              <Login theme={theme} onToggleTheme={toggleTheme} />
+            </PublicOnlyRoute>
+          }
         />
 
         <Route
@@ -71,44 +72,53 @@ const App = () => {
         />
 
         <Route
-          path="/register"
-          element={<Register theme={theme} onToggleTheme={toggleTheme} />}
+          path="/settings/profile"
+          element={<Navigate to="/workspace/settings/profile" replace />}
         />
 
+        <Route
+          path="/register"
+          element={
+            <PublicOnlyRoute>
+              <Register theme={theme} onToggleTheme={toggleTheme} />
+            </PublicOnlyRoute>
+          }
+        />
 
         <Route
           path="/workspace"
           element={
+            // <ProtectedRoute>
             <WorkspaceLayout theme={theme} onToggleTheme={toggleTheme} />
+            // </ProtectedRoute>
           }
         >
           <Route index element={<Dashboard />} />
           <Route path="workspaces" element={<Workspaces />} />
           <Route path="workspaces/new" element={<WorkplaceForm />} />
+          <Route path="projects" element={<ProjectsPage />} />
+          <Route path="tasks" element={<TasksPage />}>
+            <Route path="new" element={<AddTask />} />
+          </Route>
           <Route path=":workspaceId" element={<Workplace />} />
-          <Route path=":workspaceId/projects" element={<Projects />} />
+          <Route path=":workspaceId/projects" element={<ProjectsPage />} />
           <Route
             path=":workspaceId/projects/:projectId"
             element={<ProjectTasks />}
-          />
+          >
+            <Route path="tasks/new" element={<AddTask />} />
+          </Route>
           <Route
             path=":workspaceId/projects/:projectId/tasks/:taskId"
             element={<Task />}
           />
-          <Route
-            path=":workspaceId/team"
-            element={<WorkspacePage title="Team" />}
-          />
-          <Route
-            path=":workspaceId/settings"
-            element={<WorkspacePage title="Settings" />}
-          />
-          <Route path="tasks" element={<Task />} />
-          <Route path="profile" element={<WorkspacePage title="Profile" />} />
-          <Route
-            path="notifications"
-            element={<WorkspacePage title="Notifications" />}
-          />
+          <Route path="team" element={<Team />} />
+          <Route path="settings" element={<Settings />} />
+          <Route path=":workspaceId/team" element={<Team />} />
+          <Route path=":workspaceId/settings" element={<Settings />} />
+          <Route path="profile" element={<Profile />} />
+          <Route path="settings/profile" element={<Profile />} />
+          <Route path="notifications" element={<Notifications />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />

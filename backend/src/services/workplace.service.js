@@ -436,6 +436,32 @@ const removeWorkspaceMember = async (workspaceId, requesterId, memberId) => {
 };
 
 /**
+ * Allows an authenticated member to leave a workspace.
+ * The workspace owner cannot leave the workspace.
+ * @returns {Promise<Object>} Removed membership document.
+ */
+const leaveWorkspace = async (workspaceId, userId) => {
+  requireObjectId(workspaceId, "workspace ID");
+  requireObjectId(userId, "user ID");
+  await requireUser(userId);
+  const workspace = await requireWorkspace(workspaceId);
+
+  if (workspace.owner.toString() === userId.toString()) {
+    throw createError(400, "The workspace owner cannot leave the workspace");
+  }
+
+  const removedMember = await WorkplaceMember.findOneAndDelete({
+    workspace: workspaceId,
+    user: userId,
+  });
+  if (!removedMember) {
+    throw createError(404, "Workspace member not found");
+  }
+
+  return removedMember;
+};
+
+/**
  * Creates a pending workspace invitation and sends its raw token by email.
  * Only admins and managers may invite users. Existing memberships and active
  * invitations are rejected. Only the token hash is persisted.
@@ -638,6 +664,7 @@ module.exports = {
   listWorkspaceMembers,
   updateMembersRole,
   removeWorkspaceMember,
+  leaveWorkspace,
   inviteWorkspaceMember,
   validateInvitation,
   acceptInvitation,

@@ -7,54 +7,54 @@ import {
   ShieldCheck,
   UsersRound,
   Zap,
-} from "lucide-react";
-import { Link } from "react-router-dom";
-import Hero from "../components/home/Hero";
-import NavbarHomepage from "../components/home/NavbarHomepage";
+} from 'lucide-react';
+import { Link } from 'react-router-dom';
+import Hero from '../components/home/Hero';
+import NavbarHomepage from '../components/home/NavbarHomepage';
 
 const stats = [
-  { label: "Active teams", value: "1,000+" },
-  { label: "Tasks completed", value: "250K+" },
-  { label: "Uptime SLA", value: "99.9%" },
-  { label: "Customer rating", value: "4.9/5" },
+  { label: 'Active teams', value: '1,000+' },
+  { label: 'Tasks completed', value: '250K+' },
+  { label: 'Uptime SLA', value: '99.9%' },
+  { label: 'Customer rating', value: '4.9/5' },
 ];
 
 const features = [
   {
     icon: ListChecks,
-    title: "Keep every task clear",
+    title: 'Keep every task clear',
     description:
-      "Turn big goals into organized tasks, assign ownership, and see what needs attention next.",
+      'Turn big goals into organized tasks, assign ownership, and see what needs attention next.',
   },
   {
     icon: FolderKanban,
-    title: "See the whole project",
+    title: 'See the whole project',
     description:
-      "Bring plans, progress, and deadlines together so the team always knows where things stand.",
+      'Bring plans, progress, and deadlines together so the team always knows where things stand.',
   },
   {
     icon: UsersRound,
-    title: "Move forward together",
+    title: 'Move forward together',
     description:
-      "Keep collaboration connected with shared updates and clear responsibilities across your team.",
+      'Keep collaboration connected with shared updates and clear responsibilities across your team.',
   },
   {
     icon: Layers,
-    title: "Multi-workspace ready",
+    title: 'Multi-workspace ready',
     description:
-      "Separate client work, departments, or product lines into dedicated workspaces with ease.",
+      'Separate client work, departments, or product lines into dedicated workspaces with ease.',
   },
   {
     icon: Zap,
-    title: "Fast, focused workflows",
+    title: 'Fast, focused workflows',
     description:
-      "Keyboard-friendly navigation and instant status updates keep your momentum going.",
+      'Keyboard-friendly navigation and instant status updates keep your momentum going.',
   },
   {
     icon: ShieldCheck,
-    title: "Built for reliability",
+    title: 'Built for reliability',
     description:
-      "Role-based access and structured project views keep your team aligned and secure.",
+      'Role-based access and structured project views keep your team aligned and secure.',
   },
 ];
 
@@ -138,9 +138,9 @@ const HomePage = ({ theme, onToggleTheme }) => (
           </p>
           <ul className="mt-6 space-y-3">
             {[
-              "Know what matters most today",
-              "Keep ownership and deadlines visible",
-              "Celebrate progress as a team",
+              'Know what matters most today',
+              'Keep ownership and deadlines visible',
+              'Celebrate progress as a team',
             ].map((item) => (
               <li
                 key={item}
@@ -179,9 +179,21 @@ const HomePage = ({ theme, onToggleTheme }) => (
 
           <div className="mt-5 space-y-4">
             {[
-              { title: "Design system & dark mode", status: "Done", pct: "100%" },
-              { title: "Workspace routing & permissions", status: "In Review", pct: "80%" },
-              { title: "Team notifications feed", status: "In Progress", pct: "55%" },
+              {
+                title: 'Design system & dark mode',
+                status: 'Done',
+                pct: '100%',
+              },
+              {
+                title: 'Workspace routing & permissions',
+                status: 'In Review',
+                pct: '80%',
+              },
+              {
+                title: 'Team notifications feed',
+                status: 'In Progress',
+                pct: '55%',
+              },
             ].map((task) => (
               <div
                 key={task.title}

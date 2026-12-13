@@ -1,40 +1,42 @@
-import { useState } from "react";
+import { useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
   ChevronRight,
   FolderKanban,
   ListTodo,
+  LogOut,
   MailPlus,
   MessageSquareText,
   Settings,
   Users,
   X,
-} from "lucide-react";
-import { Link, Navigate, useParams } from "react-router-dom";
-import { workspaces } from "./Workspaces";
-import { workplaceMockData } from "../../assets/data/workplaceMockData";
+} from 'lucide-react';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { api } from '../services/api';
+import { workspaces } from './Workspaces';
+import { workplaceMockData } from '../assets/data/workplaceMockData';
 
-const tabs = ["Overview", "Projects", "Members", "Settings"];
+const tabs = ['Overview', 'Projects', 'Members', 'Settings'];
 
 const getActivityPresentation = (activity) => {
   const taskTitle = activity.task?.title ?? activity.metadata?.title;
-  const actorName = activity.actor?.name ?? "A team member";
+  const actorName = activity.actor?.name ?? 'A team member';
 
   switch (activity.action) {
-    case "task.created":
+    case 'task.created':
       return {
         icon: ListTodo,
         text: `${actorName} created a task`,
         context: taskTitle,
       };
-    case "task.moved":
+    case 'task.moved':
       return {
         icon: FolderKanban,
-        text: `${actorName} moved a task to ${activity.metadata?.toStatus ?? "another status"}`,
+        text: `${actorName} moved a task to ${activity.metadata?.toStatus ?? 'another status'}`,
         context: taskTitle,
       };
-    case "task.updated":
+    case 'task.updated':
       return {
         icon: ListTodo,
         text: `${actorName} updated a task`,
@@ -50,42 +52,42 @@ const getActivityPresentation = (activity) => {
 };
 
 const statItems = (projects, tasks, members) => {
-  const completedTasks = tasks.filter((task) => task.status === "done").length;
+  const completedTasks = tasks.filter((task) => task.status === 'done').length;
   const completion = tasks.length
     ? Math.round((completedTasks / tasks.length) * 100)
     : 0;
 
   return [
     {
-      label: "Projects",
+      label: 'Projects',
       value: projects.length,
-      change: "+12%",
+      change: '+12%',
       icon: FolderKanban,
-      color: "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300",
+      color: 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
     },
     {
-      label: "Tasks",
+      label: 'Tasks',
       value: tasks.length,
-      change: "+8%",
+      change: '+8%',
       icon: ListTodo,
       color:
-        "bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300",
+        'bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300',
     },
     {
-      label: "Members",
+      label: 'Members',
       value: members.length,
-      change: "0%",
+      change: '0%',
       icon: Users,
       color:
-        "bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300",
+        'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300',
     },
     {
-      label: "Completion",
+      label: 'Completion',
       value: `${completion}%`,
-      change: "+6%",
+      change: '+6%',
       icon: CheckCircle2,
       color:
-        "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
+        'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
     },
   ];
 };
@@ -95,7 +97,7 @@ const ProjectList = ({ projects, tasks, workspaceId }) => (
     {projects.map((project) => {
       const projectTasks = tasks.filter((task) => task.project === project._id);
       const doneTasks = projectTasks.filter(
-        (task) => task.status === "done",
+        (task) => task.status === 'done'
       ).length;
       const progress = projectTasks.length
         ? Math.round((doneTasks / projectTasks.length) * 100)
@@ -143,7 +145,10 @@ const ProjectList = ({ projects, tasks, workspaceId }) => (
 
 const Workplace = () => {
   const { workspaceId } = useParams();
-  const [activeTab, setActiveTab] = useState("Overview");
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState('Overview');
+  const [isLeaving, setIsLeaving] = useState(false);
+  const [leaveError, setLeaveError] = useState('');
   const workspace = workspaces.find(({ id }) => id === workspaceId);
 
   if (!workspace) {
@@ -203,9 +208,9 @@ const Workplace = () => {
             {members.slice(0, 3).map((membership, index) => {
               const member = membership.user;
               const initials = member.name
-                .split(" ")
+                .split(' ')
                 .map((part) => part[0])
-                .join("")
+                .join('')
                 .slice(0, 2);
 
               return (
@@ -214,10 +219,10 @@ const Workplace = () => {
                   title={member.name}
                   className={`grid size-8 place-items-center rounded-full border-2 border-white text-[10px] font-bold text-white dark:border-slate-950 ${
                     index === 0
-                      ? "bg-violet-600"
+                      ? 'bg-violet-600'
                       : index === 1
-                        ? "bg-sky-600"
-                        : "bg-rose-600"
+                        ? 'bg-sky-600'
+                        : 'bg-rose-600'
                   }`}
                 >
                   {initials}
@@ -248,12 +253,12 @@ const Workplace = () => {
           <button
             key={tab}
             type="button"
-            aria-current={activeTab === tab ? "page" : undefined}
+            aria-current={activeTab === tab ? 'page' : undefined}
             onClick={() => setActiveTab(tab)}
             className={`shrink-0 border-b-2 px-1 py-3 text-xs font-semibold transition sm:text-sm ${
               activeTab === tab
-                ? "border-violet-600 text-violet-700 dark:text-violet-300"
-                : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                ? 'border-violet-600 text-violet-700 dark:text-violet-300'
+                : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
             {tab}
@@ -261,7 +266,7 @@ const Workplace = () => {
         ))}
       </nav>
 
-      {activeTab === "Overview" && (
+      {activeTab === 'Overview' && (
         <>
           <section
             aria-label="Workspace statistics"
@@ -320,7 +325,7 @@ const Workplace = () => {
                           {text}
                           {context && (
                             <span className="text-slate-500 dark:text-slate-400">
-                              {" "}
+                              {' '}
                               · {context}
                             </span>
                           )}
@@ -342,7 +347,7 @@ const Workplace = () => {
                 </h2>
                 <button
                   type="button"
-                  onClick={() => setActiveTab("Projects")}
+                  onClick={() => setActiveTab('Projects')}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-violet-700 hover:text-violet-900 dark:text-violet-300"
                 >
                   View all
@@ -359,7 +364,7 @@ const Workplace = () => {
         </>
       )}
 
-      {activeTab === "Projects" && (
+      {activeTab === 'Projects' && (
         <section className="my-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <h2 className="mb-5 text-base font-bold text-slate-900 dark:text-slate-100">
             Workspace Projects
@@ -372,7 +377,7 @@ const Workplace = () => {
         </section>
       )}
 
-      {activeTab === "Members" && (
+      {activeTab === 'Members' && (
         <section className="my-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <div className="mb-5 flex items-center justify-between gap-3">
             <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
@@ -390,9 +395,9 @@ const Workplace = () => {
             {members.map((membership) => {
               const member = membership.user;
               const initials = member.name
-                .split(" ")
+                .split(' ')
                 .map((part) => part[0])
-                .join("")
+                .join('')
                 .slice(0, 2);
 
               return (
@@ -418,7 +423,7 @@ const Workplace = () => {
         </section>
       )}
 
-      {activeTab === "Settings" && (
+      {activeTab === 'Settings' && (
         <section className="my-5 max-w-2xl rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center gap-3">
             <span className="grid size-10 place-items-center rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
@@ -449,6 +454,50 @@ const Workplace = () => {
               </dd>
             </div>
           </dl>
+
+          <div className="mt-6 border-t border-slate-100 pt-5 dark:border-slate-800">
+            <h3 className="text-sm font-semibold text-rose-600 dark:text-rose-400">
+              Danger zone
+            </h3>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              Leave this workspace. You will lose access to its projects and
+              tasks unless re-invited.
+            </p>
+            {leaveError && (
+              <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">
+                {leaveError}
+              </p>
+            )}
+            <button
+              type="button"
+              disabled={isLeaving}
+              onClick={async () => {
+                if (
+                  !window.confirm(
+                    `Are you sure you want to leave "${workspace.name}"?`
+                  )
+                ) {
+                  return;
+                }
+                setLeaveError('');
+                setIsLeaving(true);
+                try {
+                  await api.workspaces.leave(workspaceId);
+                  navigate('/workspace/workspaces');
+                } catch (err) {
+                  setLeaveError(
+                    err?.message || 'Could not leave this workspace.'
+                  );
+                } finally {
+                  setIsLeaving(false);
+                }
+              }}
+              className="mt-3 inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-900/60"
+            >
+              <LogOut size={14} aria-hidden="true" />
+              {isLeaving ? 'Leaving...' : 'Leave workspace'}
+            </button>
+          </div>
         </section>
       )}
     </div>

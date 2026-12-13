@@ -1,8 +1,8 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import ThemeToggle from "../ThemeToggle";
-import logoLight from "../../assets/logo/task-flow-light.svg";
-import logoDark from "../../assets/logo/task-flow-dark.svg";
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import ThemeToggle from '../ThemeToggle';
+import logoLight from '../../assets/logo/task-flow-light.svg';
+import logoDark from '../../assets/logo/task-flow-dark.svg';
 
 const NavbarHomepage = ({ theme, onToggleTheme }) => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -28,7 +28,7 @@ const NavbarHomepage = ({ theme, onToggleTheme }) => {
       <ul
         id="menu"
         className={`fixed inset-0 z-[60] flex h-screen w-full flex-col items-center justify-center gap-8 bg-white/95 text-base font-medium transition-transform duration-300 max-md:backdrop-blur md:static md:z-auto md:h-auto md:w-auto md:translate-x-0 md:flex-row md:bg-transparent md:text-sm md:transition-none md:dark:bg-transparent dark:text-slate-100 max-md:dark:bg-slate-900/95 ${
-          menuOpen ? "translate-x-0" : "-translate-x-full"
+          menuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <li
@@ -104,7 +104,7 @@ const NavbarHomepage = ({ theme, onToggleTheme }) => {
         type="button"
         aria-expanded={menuOpen}
         aria-controls="menu"
-        aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+        aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
         onClick={() => setMenuOpen(true)}
         className="md:hidden"
       >

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -10,71 +10,71 @@ import {
   Palette,
   Rocket,
   TableProperties,
-} from "lucide-react";
-import { Link } from "react-router-dom";
+} from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export const workspaces = [
   {
-    id: "personal",
-    name: "Personal Workspace",
-    description: "Just for you",
+    id: 'personal',
+    name: 'Personal Workspace',
+    description: 'Just for you',
     projects: 3,
     members: 5,
     icon: Briefcase,
-    iconStyle: "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300",
+    iconStyle: 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
   },
   {
-    id: "development",
-    name: "Development Team",
-    description: "Build amazing things",
+    id: 'development',
+    name: 'Development Team',
+    description: 'Build amazing things',
     projects: 5,
     members: 8,
     icon: Code2,
     iconStyle:
-      "bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300",
+      'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
   },
   {
-    id: "marketing",
-    name: "Marketing Team",
-    description: "Grow our brand",
+    id: 'marketing',
+    name: 'Marketing Team',
+    description: 'Grow our brand',
     projects: 2,
     members: 4,
     icon: Megaphone,
     iconStyle:
-      "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
+      'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
   },
   {
-    id: "design",
-    name: "Design Team",
-    description: "Create beautiful UI",
+    id: 'design',
+    name: 'Design Team',
+    description: 'Create beautiful UI',
     projects: 4,
     members: 6,
     icon: Palette,
-    iconStyle: "bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300",
+    iconStyle: 'bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300',
   },
   {
-    id: "product",
-    name: "Product Team",
-    description: "Ship great features",
+    id: 'product',
+    name: 'Product Team',
+    description: 'Ship great features',
     projects: 3,
     members: 7,
     icon: Rocket,
-    iconStyle: "bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300",
+    iconStyle: 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300',
   },
   {
-    id: "sales",
-    name: "Sales Team",
-    description: "Close more deals",
+    id: 'sales',
+    name: 'Sales Team',
+    description: 'Close more deals',
     projects: 2,
     members: 5,
     icon: BarChart3,
     iconStyle:
-      "bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300",
+      'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300',
   },
 ];
 
 const Workspaces = () => {
-  const [view, setView] = useState("blocks");
+  const [view, setView] = useState('blocks');
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -107,12 +107,12 @@ const Workspaces = () => {
         >
           <button
             type="button"
-            aria-pressed={view === "blocks"}
-            onClick={() => setView("blocks")}
+            aria-pressed={view === 'blocks'}
+            onClick={() => setView('blocks')}
             className={`inline-flex h-8 items-center gap-2 rounded-md px-3 text-sm font-medium transition ${
-              view === "blocks"
-                ? "bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200"
-                : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+              view === 'blocks'
+                ? 'bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200'
+                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
             }`}
           >
             <LayoutGrid size={16} aria-hidden="true" />
@@ -120,12 +120,12 @@ const Workspaces = () => {
           </button>
           <button
             type="button"
-            aria-pressed={view === "columns"}
-            onClick={() => setView("columns")}
+            aria-pressed={view === 'columns'}
+            onClick={() => setView('columns')}
             className={`inline-flex h-8 items-center gap-2 rounded-md px-3 text-sm font-medium transition ${
-              view === "columns"
-                ? "bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200"
-                : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+              view === 'columns'
+                ? 'bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200'
+                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
             }`}
           >
             <TableProperties size={16} aria-hidden="true" />
@@ -134,7 +134,7 @@ const Workspaces = () => {
         </div>
       </div>
 
-      {view === "blocks" ? (
+      {view === 'blocks' ? (
         <section
           aria-label="Workspaces in block view"
           className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"

@@ -1,10 +1,10 @@
-import { CalendarDays } from "lucide-react";
+import { CalendarDays } from 'lucide-react';
 
 const priorityStyles = {
-  urgent: "bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300",
-  high: "bg-orange-50 text-orange-700 dark:bg-orange-950/50 dark:text-orange-300",
-  medium: "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300",
-  low: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+  urgent: 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300',
+  high: 'bg-orange-50 text-orange-700 dark:bg-orange-950/50 dark:text-orange-300',
+  medium: 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300',
+  low: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
 };
 
 const formatDeadline = (dueDate) => {
@@ -16,11 +16,11 @@ const formatDeadline = (dueDate) => {
   targetDay.setHours(0, 0, 0, 0);
 
   const daysUntil = Math.round(
-    (targetDay.getTime() - today.getTime()) / (24 * 60 * 60 * 1000),
+    (targetDay.getTime() - today.getTime()) / (24 * 60 * 60 * 1000)
   );
   const dateLabel = new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
+    month: 'short',
+    day: 'numeric',
   }).format(date);
 
   if (daysUntil === 0) return `Today, ${dateLabel}`;
