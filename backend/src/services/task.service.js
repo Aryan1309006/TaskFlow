@@ -515,15 +515,18 @@ const listMyTasks = async (userId, query) => {
     };
   }
 
-  return listTaskPage(
-    {
-      ...options.filter,
-      assignee: userId,
-      project: { $in: projectIds },
-    },
-    options,
-    { populateProject: true }
-  );
+  const taskFilter = {
+    ...options.filter,
+    project: { $in: projectIds },
+  };
+  const searchFilter = taskFilter.$or;
+  delete taskFilter.$or;
+  taskFilter.$and = [
+    ...(searchFilter ? [{ $or: searchFilter }] : []),
+    { $or: [{ assignee: userId }, { reporter: userId }] },
+  ];
+
+  return listTaskPage(taskFilter, options, { populateProject: true });
 };
 
 module.exports = {

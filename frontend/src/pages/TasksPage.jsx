@@ -125,7 +125,12 @@ const TasksPage = () => {
         onTaskMove={handleTaskMove}
         onTaskDelete={handleTaskDelete}
       />
-      <Outlet />
+      <Outlet
+        context={{
+          onTaskCreated: (task) =>
+            setTasks((currentTasks) => [...currentTasks, task]),
+        }}
+      />
     </>
   );
 };
