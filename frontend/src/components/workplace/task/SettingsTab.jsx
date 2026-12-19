@@ -22,9 +22,8 @@ function SettingsTab({ tasks = [], workspace, project }) {
     setIsLeaving(true);
     try {
       await api.projects.leave(project._id);
-      navigate(
-        workspace?.id ? `/workspace/${workspace.id}` : '/workspace/projects'
-      );
+      const workspaceId = workspace?._id || workspace?.id;
+      navigate(workspaceId ? `/app/${workspaceId}` : '/app/projects');
     } catch (err) {
       setLeaveError(err?.message || 'Could not leave this project.');
     } finally {

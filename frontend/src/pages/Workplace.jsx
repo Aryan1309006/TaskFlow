@@ -1,23 +1,35 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowRight,
+  Briefcase,
+  Building2,
   CheckCircle2,
+  Code2,
   ChevronRight,
   FolderKanban,
   ListTodo,
   LogOut,
   MailPlus,
   MessageSquareText,
+  Palette,
+  Rocket,
   Settings,
   Users,
+  UsersRound,
   X,
 } from 'lucide-react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../services/api';
-import { workspaces } from './Workspaces';
-import { workplaceMockData } from '../assets/data/workplaceMockData';
 
 const tabs = ['Overview', 'Projects', 'Members', 'Settings'];
+const workspaceIcons = {
+  briefcase: Briefcase,
+  users: UsersRound,
+  rocket: Rocket,
+  code: Code2,
+  palette: Palette,
+  building: Building2,
+};
 
 const getActivityPresentation = (activity) => {
   const taskTitle = activity.task?.title ?? activity.metadata?.title;
@@ -114,7 +126,7 @@ const ProjectList = ({ projects, tasks, workspaceId }) => (
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-3">
               <Link
-                to={`/workspace/${workspaceId}/projects/${project._id}`}
+                to={`/app/${workspaceId}/projects/${project._id}`}
                 className="truncate text-sm font-medium text-slate-800 hover:text-violet-700 dark:text-slate-100 dark:hover:text-violet-300"
               >
                 {project.name}
@@ -149,22 +161,104 @@ const Workplace = () => {
   const [activeTab, setActiveTab] = useState('Overview');
   const [isLeaving, setIsLeaving] = useState(false);
   const [leaveError, setLeaveError] = useState('');
-  const workspace = workspaces.find(({ id }) => id === workspaceId);
+  const [workspace, setWorkspace] = useState(null);
+  const [projects, setProjects] = useState([]);
+  const [members, setMembers] = useState([]);
+  const [tasks, setTasks] = useState([]);
+  const [activities, setActivities] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  if (!workspace) {
-    return <Navigate to="/workspace/workspaces" replace />;
+  useEffect(() => {
+    let active = true;
+    const loadWorkplace = async () => {
+      try {
+        setLoading(true);
+        setError('');
+        const [wsRes, projRes, memRes] = await Promise.all([
+          api.workspaces.get(workspaceId),
+          api.projects.listByWorkspace(workspaceId),
+          api.workspaces.members(workspaceId),
+        ]);
+        const ws = wsRes?.data?.workspace || wsRes?.workspace || wsRes?.data;
+        const projList =
+          projRes?.data?.projects || projRes?.projects || projRes?.data || [];
+        const memList =
+          memRes?.data?.members || memRes?.members || memRes?.data || [];
+
+        if (!active) return;
+        setWorkspace(ws || null);
+        setProjects(Array.isArray(projList) ? projList : []);
+        setMembers(Array.isArray(memList) ? memList : []);
+
+        if (Array.isArray(projList) && projList.length > 0) {
+          const firstProjectId = projList[0]._id || projList[0].id;
+          const [taskRes, actRes] = await Promise.allSettled([
+            api.tasks.listByProject(firstProjectId, '?limit=50'),
+            api.projects.activities(firstProjectId, '?limit=10'),
+          ]);
+          if (active) {
+            if (taskRes.status === 'fulfilled') {
+              const tList =
+                taskRes.value?.data?.tasks ||
+                taskRes.value?.tasks ||
+                taskRes.value?.data ||
+                [];
+              setTasks(Array.isArray(tList) ? tList : []);
+            }
+            if (actRes.status === 'fulfilled') {
+              const aList =
+                actRes.value?.data?.activities ||
+                actRes.value?.activities ||
+                actRes.value?.data ||
+                [];
+              setActivities(Array.isArray(aList) ? aList : []);
+            }
+          }
+        }
+      } catch (err) {
+        if (active) {
+          setError(err.message || 'Failed to load workspace.');
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+    loadWorkplace();
+    return () => {
+      active = false;
+    };
+  }, [workspaceId]);
+
+  if (loading) {
+    return (
+      <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="h-32 animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900" />
+      </div>
+    );
   }
 
-  const { activities, projects, tasks, members } = workplaceMockData;
+  if (error || !workspace) {
+    return (
+      <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300">
+          {error || 'Workspace not found.'}
+        </div>
+      </div>
+    );
+  }
+
   const stats = statItems(projects, tasks, members);
-  const WorkspaceIcon = workspace.icon;
+  const WorkspaceIcon = workspaceIcons[workspace.icon] || Briefcase;
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
       <div className="mb-4 flex items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
         <div className="flex min-w-0 items-center gap-2">
           <Link
-            to="/workspace/workspaces"
+            to="/app/workspaces"
             className="shrink-0 hover:text-violet-700 dark:hover:text-violet-300"
           >
             Workspaces
@@ -175,7 +269,7 @@ const Workplace = () => {
           </span>
         </div>
         <Link
-          to="/workspace/workspaces"
+          to="/app/workspaces"
           aria-label="Close workspace"
           className="grid size-8 shrink-0 place-items-center rounded-lg transition hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white"
         >
@@ -236,7 +330,7 @@ const Workplace = () => {
             )}
           </div>
           <Link
-            to={`/workspace/${workspaceId}/team`}
+            to={`/app/${workspaceId}/team`}
             className="inline-flex h-9 items-center gap-2 rounded-lg bg-violet-600 px-3 text-xs font-semibold text-white transition hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 sm:text-sm"
           >
             <MailPlus size={16} aria-hidden="true" />
@@ -384,7 +478,7 @@ const Workplace = () => {
               Workspace Members
             </h2>
             <Link
-              to={`/workspace/${workspaceId}/team`}
+              to={`/app/${workspaceId}/team`}
               className="inline-flex items-center gap-1 text-xs font-semibold text-violet-700 hover:text-violet-900 dark:text-violet-300"
             >
               Invite members
@@ -483,7 +577,7 @@ const Workplace = () => {
                 setIsLeaving(true);
                 try {
                   await api.workspaces.leave(workspaceId);
-                  navigate('/workspace/workspaces');
+                  navigate('/app/workspaces');
                 } catch (err) {
                   setLeaveError(
                     err?.message || 'Could not leave this workspace.'

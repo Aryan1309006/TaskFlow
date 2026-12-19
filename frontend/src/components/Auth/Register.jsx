@@ -12,14 +12,11 @@ import {
 import logoLight from '../../assets/logo/task-flow-light.svg';
 import logoDark from '../../assets/logo/task-flow-dark.svg';
 import ThemeToggle from '../ThemeToggle';
-import {
-  ACCESS_TOKEN_STORAGE_KEY,
-  apiRequest,
-  readApiResponse,
-} from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 
 export const Register = ({ theme, onToggleTheme }) => {
   const navigate = useNavigate();
+  const { register } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [notice, setNotice] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -31,19 +28,13 @@ export const Register = ({ theme, onToggleTheme }) => {
 
     const formData = new FormData(event.currentTarget);
     try {
-      const response = await apiRequest('/auth/register', {
-        method: 'POST',
-        body: JSON.stringify({
-          name: formData.get('name'),
-          email: formData.get('email'),
-          password: formData.get('password'),
-        }),
+      const data = await register({
+        name: formData.get('name'),
+        email: formData.get('email'),
+        password: formData.get('password'),
       });
-      const payload = await readApiResponse(response);
-      const accessToken = payload.data?.accessToken;
-      if (accessToken) {
-        window.sessionStorage.setItem(ACCESS_TOKEN_STORAGE_KEY, accessToken);
-        navigate('/workspace');
+      if (data?.accessToken) {
+        navigate('/app');
       } else {
         navigate('/login');
       }
@@ -183,9 +174,7 @@ export const Register = ({ theme, onToggleTheme }) => {
                 </label>
                 <button
                   type="button"
-                  onClick={() =>
-                    setNotice('Password reset is not connected yet.')
-                  }
+                  onClick={() => navigate('/forgot-password')}
                   className="text-sm font-medium text-violet-700 hover:text-violet-800 dark:text-violet-300 dark:hover:text-violet-200"
                 >
                   Forgot password?
@@ -242,8 +231,8 @@ export const Register = ({ theme, onToggleTheme }) => {
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
-              onClick={() => setNotice('Google sign-in is not connected yet.')}
-              className="flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-violet-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              disabled
+              className="flex h-11 cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-500 opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400"
             >
               <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5">
                 <path
@@ -267,8 +256,8 @@ export const Register = ({ theme, onToggleTheme }) => {
             </button>
             <button
               type="button"
-              onClick={() => setNotice('GitHub sign-in is not connected yet.')}
-              className="flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-violet-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              disabled
+              className="flex h-11 cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-500 opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400"
             >
               <svg
                 aria-hidden="true"
@@ -280,6 +269,9 @@ export const Register = ({ theme, onToggleTheme }) => {
               GitHub
             </button>
           </div>
+          <p className="mt-2 text-center text-xs text-slate-500 dark:text-slate-400">
+            Google and GitHub sign-in are not available yet.
+          </p>
 
           <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
             Already have an account?{' '}

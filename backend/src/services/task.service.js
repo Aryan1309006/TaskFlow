@@ -391,14 +391,65 @@ const moveTask = async (taskId, userId, moveData) => {
     allowedFields: ["status", "position"],
     requiredFields: ["status", "position"],
   });
+
+  const destinationTasks = await Task.find({
+    project: project._id,
+    status: updates.status,
+    _id: { $ne: task._id },
+  })
+    .sort({ position: 1, _id: 1 })
+    .select("_id")
+    .lean();
+  const position = Math.min(updates.position, destinationTasks.length);
+  destinationTasks.splice(position, 0, { _id: task._id });
+
+  const sourceTasks =
+    previousStatus === updates.status
+      ? []
+      : await Task.find({
+          project: project._id,
+          status: previousStatus,
+          _id: { $ne: task._id },
+        })
+          .sort({ position: 1, _id: 1 })
+          .select("_id")
+          .lean();
+
+  const completedAt =
+    previousStatus !== "done" && updates.status === "done"
+      ? new Date()
+      : previousStatus === "done" && updates.status !== "done"
+        ? null
+        : task.completedAt;
+  const taskIdString = task._id.toString();
+  const operations = destinationTasks.map((destinationTask, index) => {
+    const isMovedTask = destinationTask._id.toString() === taskIdString;
+    return {
+      updateOne: {
+        filter: { _id: destinationTask._id, project: project._id },
+        update: {
+          $set: {
+            status: updates.status,
+            position: index,
+            ...(isMovedTask ? { completedAt } : {}),
+          },
+        },
+      },
+    };
+  });
+  sourceTasks.forEach((sourceTask, index) => {
+    operations.push({
+      updateOne: {
+        filter: { _id: sourceTask._id, project: project._id },
+        update: { $set: { position: index } },
+      },
+    });
+  });
+
+  await Task.bulkWrite(operations);
   task.status = updates.status;
-  task.position = updates.position;
-  if (previousStatus !== "done" && updates.status === "done") {
-    task.completedAt = new Date();
-  } else if (previousStatus === "done" && updates.status !== "done") {
-    task.completedAt = null;
-  }
-  await task.save();
+  task.position = position;
+  task.completedAt = completedAt;
   await recordActivity({
     workspace: project.workspace,
     project: project._id,

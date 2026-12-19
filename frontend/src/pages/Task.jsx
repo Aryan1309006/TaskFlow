@@ -80,6 +80,7 @@ function Task({
   const [search, setSearch] = useState('');
   const navigate = useNavigate();
   const title = pageTitle ?? project?.name ?? 'TaskFlow Website';
+  const workspaceId = workspace?._id || workspace?.id;
 
   const handleTaskCreate = (options = {}) => {
     if (onTaskCreate) {
@@ -88,14 +89,14 @@ function Task({
     }
 
     const projectBoardPath =
-      workspace && project
-        ? `/workspace/${workspace.id}/projects/${project._id}`
-        : '/workspace/tasks';
+      workspaceId && project
+        ? `/app/${workspaceId}/projects/${project._id}`
+        : '/app/tasks';
 
     navigate(
-      project && workspace
+      project && workspaceId
         ? `${projectBoardPath}/tasks/new`
-        : '/workspace/tasks/new',
+        : '/app/tasks/new',
       {
         state: {
           ...options,
@@ -124,15 +125,17 @@ function Task({
   return (
     <div className="mx-auto w-full max-w-[1500px] px-4 py-5 sm:px-6 lg:px-8">
       <div className="mb-4 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-        {workspace ? (
+        {workspaceId ? (
           <Link
-            to={`/workspace/${workspace.id}`}
+            to={`/app/${workspaceId}`}
             className="hover:text-violet-700 dark:hover:text-violet-300"
           >
             {workspace.name}
           </Link>
         ) : (
-          <span>{pageTitle ? 'Workspace' : 'Projects'}</span>
+          <span>
+            {workspace ? workspace.name : pageTitle ? 'Workspace' : 'Projects'}
+          </span>
         )}
         <span>/</span>
         <span className="font-medium text-slate-700 dark:text-slate-200">

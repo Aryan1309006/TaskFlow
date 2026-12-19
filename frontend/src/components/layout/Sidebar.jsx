@@ -15,39 +15,41 @@ import {
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import logo from '../../assets/logo/task-flow-light.svg';
 import logoDark from '../../assets/logo/task-flow-dark.svg';
-import {
-  ACCESS_TOKEN_STORAGE_KEY,
-  apiRequest,
-  readApiResponse,
-} from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 
 const navigation = [
-  { label: 'Dashboard', to: '/workspace', icon: LayoutDashboard, end: true },
-  { label: 'Workspaces', to: '/workspace/workspaces', icon: Building2 },
-  { label: 'Projects', to: '/workspace/projects', icon: FolderKanban },
-  { label: 'My tasks', to: '/workspace/tasks', icon: CheckSquare },
-  { label: 'Team', to: '/workspace/team', icon: Users },
-  { label: 'Notification', to: '/workspace/notifications', icon: Bell },
+  { label: 'Dashboard', to: '/app', icon: LayoutDashboard, end: true },
+  { label: 'Workspaces', to: '/app/workspaces', icon: Building2 },
+  { label: 'Projects', to: '/app/projects', icon: FolderKanban },
+  { label: 'My tasks', to: '/app/tasks', icon: CheckSquare },
+  { label: 'Team', to: '/app/team', icon: Users },
+  { label: 'Notification', to: '/app/notifications', icon: Bell },
 ];
 const profileOptions = [
-  { label: 'Profile', icon: User, to: '/workspace/profile' },
-  { label: 'Settings', icon: Settings, to: '/workspace/settings' },
+  { label: 'Profile', icon: User, to: '/app/profile' },
+  { label: 'Settings', icon: Settings, to: '/app/settings' },
   { label: 'Sign out', icon: LogOut, action: 'logout' },
 ];
 
 const Sidebar = () => {
   const navigate = useNavigate();
+  const { logout, user } = useAuth();
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [logoutError, setLogoutError] = useState('');
+  const displayName = user?.name || user?.email || 'Account';
+  const initials = displayName
+    .split(/[\s@._-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
 
   const handleSignOut = async () => {
     setIsSigningOut(true);
     setLogoutError('');
     try {
-      const response = await apiRequest('/auth/logout', { method: 'POST' });
-      await readApiResponse(response);
-      window.sessionStorage.removeItem(ACCESS_TOKEN_STORAGE_KEY);
+      await logout();
       navigate('/login', { replace: true });
     } catch (error) {
       setLogoutError(error.message);
@@ -65,7 +67,7 @@ const Sidebar = () => {
 
       <div className="p-4">
         <Link
-          to="/workspace/workspaces/new"
+          to="/app/workspaces/new"
           className="flex w-full items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700"
         >
           <Plus size={18} />
@@ -146,14 +148,14 @@ const Sidebar = () => {
           className="flex w-full items-center gap-3 rounded-lg p-2 text-left transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-violet-600 dark:hover:bg-slate-800"
         >
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-violet-100 text-sm font-semibold text-violet-700">
-            JD
+            {initials || 'U'}
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-100">
-              Jordan Davis
+              {displayName}
             </span>
             <span className="block truncate text-xs text-slate-500">
-              Workspace member
+              {user?.email || 'Signed in'}
             </span>
           </span>
           <ChevronDown

@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 const NotFound = () => (
   <div className="flex min-h-[70vh] flex-col items-center justify-center px-4 text-center">
     <p className="text-sm font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">

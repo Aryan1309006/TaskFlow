@@ -34,13 +34,52 @@ function EmptyTaskState({ onTaskCreate }) {
 
 function BoardTab({ tasks = [], onTaskCreate, onTaskMove, onTaskDelete }) {
   const handleDragStart = (event, taskId) => {
+    event.dataTransfer.effectAllowed = 'move';
     event.dataTransfer.setData('taskId', String(taskId));
+    event.dataTransfer.setData('text/plain', String(taskId));
   };
 
-  const handleDrop = (event, status) => {
+  const handleDrop = (event, status, position) => {
     event.preventDefault();
-    const taskId = event.dataTransfer.getData('taskId');
-    onTaskMove?.(taskId, { status });
+    const taskId =
+      event.dataTransfer.getData('taskId') ||
+      event.dataTransfer.getData('text/plain');
+    if (!taskId) return;
+
+    const destinationTasks = tasks.filter(
+      (task) => task.status === status && String(task.id ?? task._id) !== taskId
+    );
+    const dropPosition =
+      position === undefined ? destinationTasks.length : position;
+    onTaskMove?.(taskId, {
+      status,
+      position: Math.max(0, Math.min(dropPosition, destinationTasks.length)),
+    });
+  };
+
+  const handleDropOnTask = (event, status, targetTaskId) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const draggedTaskId =
+      event.dataTransfer.getData('taskId') ||
+      event.dataTransfer.getData('text/plain');
+    if (!draggedTaskId || draggedTaskId === String(targetTaskId)) return;
+
+    const destinationTasks = tasks.filter(
+      (task) =>
+        task.status === status && String(task.id ?? task._id) !== draggedTaskId
+    );
+    const targetIndex = destinationTasks.findIndex(
+      (task) => String(task.id ?? task._id) === String(targetTaskId)
+    );
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const dropAfter = event.clientY > bounds.top + bounds.height / 2;
+    const position =
+      targetIndex < 0
+        ? destinationTasks.length
+        : targetIndex + (dropAfter ? 1 : 0);
+
+    handleDrop(event, status, position);
   };
 
   return (
@@ -81,6 +120,13 @@ function BoardTab({ tasks = [], onTaskCreate, onTaskMove, onTaskDelete }) {
                     key={taskId}
                     draggable
                     onDragStart={(event) => handleDragStart(event, taskId)}
+                    onDragOver={(event) => {
+                      event.preventDefault();
+                      event.dataTransfer.dropEffect = 'move';
+                    }}
+                    onDrop={(event) =>
+                      handleDropOnTask(event, column.id, taskId)
+                    }
                     className="mb-3 rounded-lg border border-slate-200 bg-white p-3 shadow-sm transition hover:shadow-md dark:border-slate-700 dark:bg-slate-900"
                   >
                     <div className="flex items-start gap-2">

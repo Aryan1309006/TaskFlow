@@ -1,12 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CalendarDays, FolderKanban, Plus, Search, X } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import {
-  getMockProjects,
-  saveMockProject,
-  workplaceMockData,
-} from '../assets/data/workplaceMockData';
-import { workspaces } from './Workspaces';
+import { Link, useParams } from 'react-router-dom';
+import { api } from '../services/api';
 
 const projectStatuses = [
   'planning',
@@ -26,10 +21,17 @@ const statusStyles = {
 };
 
 function ProjectsPage() {
-  const [projects, setProjects] = useState(getMockProjects);
+  const { workspaceId: routeWorkspaceId } = useParams();
+  const [projects, setProjects] = useState([]);
+  const [activeWorkspaceId, setActiveWorkspaceId] = useState(
+    routeWorkspaceId || ''
+  );
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [formError, setFormError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -37,22 +39,60 @@ function ProjectsPage() {
     dueDate: '',
   });
 
-  const demoWorkspace = workspaces.find(
-    ({ name }) => name === workplaceMockData.workspace.name
-  );
-  const projectWorkspaceId = demoWorkspace?.id ?? 'development';
+  useEffect(() => {
+    let active = true;
+    const loadProjects = async () => {
+      try {
+        setLoading(true);
+        setError('');
+        let targetWorkspaceId = routeWorkspaceId;
+        if (!targetWorkspaceId) {
+          const wsRes = await api.workspaces.list();
+          const wsList =
+            wsRes?.data?.workspaces || wsRes?.workspaces || wsRes?.data || [];
+          targetWorkspaceId = wsList[0]?._id || wsList[0]?.id || '';
+        }
+        if (active) {
+          setActiveWorkspaceId(targetWorkspaceId);
+        }
+        if (!targetWorkspaceId) {
+          if (active) setProjects([]);
+          return;
+        }
+        const res = await api.projects.listByWorkspace(targetWorkspaceId);
+        const list = res?.data?.projects || res?.projects || res?.data || [];
+        if (active) {
+          setProjects(Array.isArray(list) ? list : []);
+        }
+      } catch (err) {
+        if (active) {
+          setError(err.message || 'Failed to load projects.');
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+    loadProjects();
+    return () => {
+      active = false;
+    };
+  }, [routeWorkspaceId]);
+
+  const projectWorkspaceId = activeWorkspaceId;
 
   const visibleProjects = useMemo(
     () =>
       projects.filter((project) =>
-        `${project.name} ${project.description}`
+        `${project.name} ${project.description || ''}`
           .toLowerCase()
           .includes(search.toLowerCase())
       ),
     [projects, search]
   );
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const name = formData.name.trim();
 
@@ -66,35 +106,40 @@ function ProjectsPage() {
       return;
     }
 
-    const now = new Date().toISOString();
-    const project = {
-      _id: Date.now().toString(16).padStart(24, '0'),
-      name,
-      description: formData.description.trim(),
-      workspace: workplaceMockData.workspace._id,
-      owner: workplaceMockData.workspace.owner,
-      status: formData.status,
-      ...(formData.dueDate
-        ? {
-            dueDate: new Date(
-              `${formData.dueDate}T00:00:00.000Z`
-            ).toISOString(),
-          }
-        : {}),
-      createdAt: now,
-      updatedAt: now,
-    };
+    if (!projectWorkspaceId) {
+      setFormError('Please create a workspace before adding a project.');
+      return;
+    }
 
-    saveMockProject(project);
-    setProjects((currentProjects) => [...currentProjects, project]);
-    setFormData({
-      name: '',
-      description: '',
-      status: 'planning',
-      dueDate: '',
-    });
-    setFormError('');
-    setIsAddDialogOpen(false);
+    try {
+      setSubmitting(true);
+      setFormError('');
+      const payload = {
+        name,
+        description: formData.description.trim(),
+        status: formData.status,
+        ...(formData.dueDate
+          ? { dueDate: formData.dueDate }
+          : {}),
+      };
+      const res = await api.projects.create(projectWorkspaceId, payload);
+      const created = res?.data?.project || res?.project || res?.data;
+      if (created) {
+        setProjects((currentProjects) => [...currentProjects, created]);
+      }
+      setFormData({
+        name: '',
+        description: '',
+        status: 'planning',
+        dueDate: '',
+      });
+      setFormError('');
+      setIsAddDialogOpen(false);
+    } catch (err) {
+      setFormError(err.message || 'Failed to create project.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -142,20 +187,29 @@ function ProjectsPage() {
         </label>
       </div>
 
-      {visibleProjects.length > 0 ? (
+      {loading ? (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {[1, 2, 3].map((item) => (
+            <div
+              key={item}
+              className="h-56 animate-pulse rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+            />
+          ))}
+        </div>
+      ) : error ? (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300">
+          {error}
+        </div>
+      ) : visibleProjects.length > 0 ? (
         <section
           aria-label="Projects"
           className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
         >
           {visibleProjects.map((project) => {
-            const projectTasks = workplaceMockData.tasks.filter(
-              (task) => task.project === project._id
-            );
-            const completedTasks = projectTasks.filter(
-              (task) => task.status === 'done'
-            ).length;
-            const progress = projectTasks.length
-              ? Math.round((completedTasks / projectTasks.length) * 100)
+            const totalTasks = project.taskCount ?? project.tasksCount ?? 0;
+            const completedTasks = project.completedTaskCount ?? 0;
+            const progress = totalTasks
+              ? Math.round((completedTasks / totalTasks) * 100)
               : 0;
 
             return (
@@ -186,7 +240,7 @@ function ProjectsPage() {
                 <div className="mt-4">
                   <div className="mb-1.5 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                     <span>
-                      {completedTasks} of {projectTasks.length} tasks complete
+                      {completedTasks} of {totalTasks} tasks complete
                     </span>
                     <span>{progress}%</span>
                   </div>
@@ -202,11 +256,15 @@ function ProjectsPage() {
                   <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                     <CalendarDays size={14} aria-hidden="true" />
                     {project.dueDate
-                      ? new Date(project.dueDate).toLocaleDateString()
+                      ? new Date(project.dueDate).toLocaleDateString('en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric',
+                        })
                       : 'No due date'}
                   </span>
                   <Link
-                    to={`/workspace/${projectWorkspaceId}/projects/${project._id}`}
+                    to={`/app/${projectWorkspaceId}/projects/${project._id}`}
                     className="rounded-lg bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-700 transition hover:bg-violet-100 dark:bg-violet-950 dark:text-violet-300 dark:hover:bg-violet-900"
                   >
                     Open board
@@ -339,9 +397,10 @@ function ProjectsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="h-10 rounded-lg bg-violet-600 px-4 text-sm font-semibold text-white hover:bg-violet-700"
+                  disabled={submitting}
+                  className="h-10 rounded-lg bg-violet-600 px-4 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-60"
                 >
-                  Create project
+                  {submitting ? 'Creating...' : 'Create project'}
                 </button>
               </div>
             </form>

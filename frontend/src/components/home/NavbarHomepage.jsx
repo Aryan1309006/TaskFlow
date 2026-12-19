@@ -47,7 +47,7 @@ const NavbarHomepage = ({ theme, onToggleTheme }) => {
           onClick={closeNavbar}
           className="hover:text-slate-500 dark:hover:text-slate-300"
         >
-          <Link to="/workspace">Workspace</Link>
+          <Link to="/app">Workspace</Link>
         </li>
 
         <li className="md:hidden">

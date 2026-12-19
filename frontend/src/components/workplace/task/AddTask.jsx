@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ListTodo, X } from 'lucide-react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  getMockProjects,
-  saveMockTask,
-  workplaceMockData,
-} from '../../../assets/data/workplaceMockData';
+  Link,
+  useLocation,
+  useNavigate,
+  useOutletContext,
+  useParams,
+} from 'react-router-dom';
+import { api } from '../../../services/api';
 
 const taskStatuses = [
   { value: 'todo', label: 'To Do' },
@@ -15,40 +17,85 @@ const taskStatuses = [
 ];
 
 const taskPriorities = ['low', 'medium', 'high', 'urgent'];
-const createTaskId = () => Date.now().toString(16).padStart(24, '0');
-
 const AddTask = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const projects = getMockProjects().filter(
-    (project) => project.workspace === workplaceMockData.workspace._id
-  );
-  const initialProjectId =
-    projects.find((project) => project._id === location.state?.projectId)
-      ?._id ??
-    projects[0]?._id ??
-    '';
+  const outletContext = useOutletContext();
+  const { workspaceId: routeWorkspaceId, projectId: routeProjectId } =
+    useParams();
+  const [projects, setProjects] = useState([]);
+  const [loadingProjects, setLoadingProjects] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     title: '',
     description: '',
-    projectId: initialProjectId,
+    projectId: routeProjectId || location.state?.projectId || '',
     status: location.state?.status ?? 'todo',
     priority: 'medium',
     dueDate: '',
   });
   const [formError, setFormError] = useState('');
 
-  const handleSubmit = (event) => {
+  useEffect(() => {
+    let active = true;
+    const loadProjects = async () => {
+      try {
+        setLoadingProjects(true);
+        let wsId = routeWorkspaceId || location.state?.workspaceId;
+        if (!wsId) {
+          const wsRes = await api.workspaces.list();
+          const wsList =
+            wsRes?.data?.workspaces || wsRes?.workspaces || wsRes?.data || [];
+          wsId = wsList[0]?._id || wsList[0]?.id || '';
+        }
+        if (!wsId) {
+          if (active) setProjects([]);
+          return;
+        }
+        const projRes = await api.projects.listByWorkspace(wsId);
+        const projList =
+          projRes?.data?.projects || projRes?.projects || projRes?.data || [];
+        if (active) {
+          const list = Array.isArray(projList) ? projList : [];
+          setProjects(list);
+          setFormData((prev) => {
+            if (prev.projectId) return prev;
+            const fallbackId =
+              routeProjectId || location.state?.projectId || list[0]?._id || '';
+            return { ...prev, projectId: fallbackId };
+          });
+        }
+      } catch (err) {
+        if (active) {
+          setFormError(err.message || 'Failed to load projects.');
+        }
+      } finally {
+        if (active) {
+          setLoadingProjects(false);
+        }
+      }
+    };
+    loadProjects();
+    return () => {
+      active = false;
+    };
+  }, [
+    routeWorkspaceId,
+    routeProjectId,
+    location.state?.workspaceId,
+    location.state?.projectId,
+  ]);
+
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const title = formData.title.trim();
-    const project = projects.find((item) => item._id === formData.projectId);
 
     if (!title) {
       setFormError('Task title is required.');
       return;
     }
 
-    if (!project) {
+    if (!formData.projectId) {
       setFormError('Select a project for this task.');
       return;
     }
@@ -58,31 +105,31 @@ const AddTask = () => {
       return;
     }
 
-    const now = new Date().toISOString();
-    saveMockTask({
-      _id: createTaskId(),
-      title,
-      description: formData.description.trim(),
-      workspace: workplaceMockData.workspace._id,
-      project: project._id,
-      assignee: null,
-      status: formData.status,
-      priority: formData.priority,
-      position: 0,
-      dueDate: formData.dueDate
-        ? new Date(`${formData.dueDate}T00:00:00.000Z`).toISOString()
-        : null,
-      completedAt: formData.status === 'done' ? now : null,
-      attachments: [],
-      createdAt: now,
-      updatedAt: now,
-    });
-
-    navigate(location.state?.returnTo ?? '/workspace/tasks');
+    try {
+      setSubmitting(true);
+      setFormError('');
+      const response = await api.tasks.create(formData.projectId, {
+        title,
+        description: formData.description.trim(),
+        status: formData.status,
+        priority: formData.priority,
+        dueDate: formData.dueDate || null,
+      });
+      const createdTask =
+        response?.data?.task || response?.task || response?.data;
+      if (createdTask) {
+        outletContext?.onTaskCreated?.(createdTask);
+      }
+      navigate(location.state?.returnTo ?? '/app/tasks');
+    } catch (err) {
+      setFormError(err.message || 'Failed to create task.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const closeDialog = () => {
-    navigate(location.state?.returnTo ?? '/workspace/tasks');
+    navigate(location.state?.returnTo ?? '/app/tasks');
   };
 
   return (
@@ -232,17 +279,17 @@ const AddTask = () => {
 
           <div className="flex justify-end gap-3 border-t border-slate-100 pt-5 dark:border-slate-800">
             <Link
-              to={location.state?.returnTo ?? '/workspace/tasks'}
+              to={location.state?.returnTo ?? '/app/tasks'}
               className="inline-flex h-10 items-center rounded-lg border border-slate-200 px-4 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               Cancel
             </Link>
             <button
               type="submit"
-              disabled={projects.length === 0}
+              disabled={loadingProjects || submitting || projects.length === 0}
               className="h-10 rounded-lg bg-violet-600 px-4 text-sm font-semibold text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Create task
+              {submitting ? 'Creating...' : 'Create task'}
             </button>
           </div>
         </form>

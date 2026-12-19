@@ -62,7 +62,7 @@ const Notifications = () => {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 h-screen py-15">
+    <div className="mx-auto min-h-screen max-w-3xl space-y-6 py-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">

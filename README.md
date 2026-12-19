@@ -58,9 +58,20 @@ CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 ```
 
-The backend uses SMTP to deliver password-reset links. Set these values in
-`backend/.env`; never commit SMTP or Cloudinary credentials. Refresh tokens
-are stored as hashes and rotated on `/api/auth/refresh`.
+The backend uses SMTP to deliver password-reset and workspace-invitation
+emails. `SMTP_FROM` must be a valid sender address authorized by your SMTP
+provider. To verify the SMTP connection and authentication from the `backend`
+directory, run:
+
+```sh
+node -e "require('dotenv').config(); require('./src/services/email.service').verifyEmailTransport().then(() => console.log('SMTP verified')).catch((error) => { console.error(error.message); process.exit(1); })"
+```
+
+Nodemailer's `verify()` checks connection and authentication, but does not
+confirm that the provider authorizes `SMTP_FROM` for sending. If delivery still
+fails with SMTP 554, authorize that sender in your provider or set `SMTP_FROM`
+to an authorized address. Never commit SMTP or Cloudinary credentials. Refresh
+tokens are stored as hashes and rotated on `/api/auth/refresh`.
 Avatar uploads use Cloudinary. Create a Cloudinary account and set its cloud
 name, API key, and API secret in `backend/.env`; uploads return a service
 unavailable response until all three values are configured.

@@ -7,6 +7,8 @@ import {
   useLocation,
 } from 'react-router-dom';
 import Footer from './components/Footer';
+import { AuthProvider } from './context/AuthContext';
+import { WorkspaceProvider } from './context/WorkspaceContext';
 import HomePage from './pages/HomePage';
 import WorkspaceLayout from './components/layout/WorkspaceLayout';
 import { Login } from './components/Auth/Login';
@@ -29,10 +31,13 @@ import AddTask from './components/workplace/task/AddTask';
 import Profile from './pages/Profile';
 import Notifications from './pages/Notifications';
 import Team from './pages/Team';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
+import InvitationPage from './pages/InvitationPage';
 
 const AppFooter = () => {
   const { pathname } = useLocation();
-  return pathname.startsWith('/workspace') ? null : <Footer />;
+  return pathname.startsWith('/app') ? null : <Footer />;
 };
 
 const App = () => {
@@ -51,7 +56,9 @@ const App = () => {
   };
 
   return (
-    <BrowserRouter>
+    <AuthProvider>
+      <WorkspaceProvider>
+        <BrowserRouter>
       <Routes>
         <Route
           path="/"
@@ -68,12 +75,12 @@ const App = () => {
 
         <Route
           path="/workspaces/new"
-          element={<Navigate to="/workspace/workspaces/new" replace />}
+          element={<Navigate to="/app/workspaces/new" replace />}
         />
 
         <Route
           path="/settings/profile"
-          element={<Navigate to="/workspace/settings/profile" replace />}
+          element={<Navigate to="/app/settings/profile" replace />}
         />
 
         <Route
@@ -86,11 +93,36 @@ const App = () => {
         />
 
         <Route
-          path="/workspace"
+          path="/forgot-password"
           element={
-            // <ProtectedRoute>
-            <WorkspaceLayout theme={theme} onToggleTheme={toggleTheme} />
-            // </ProtectedRoute>
+            <PublicOnlyRoute>
+              <ForgotPassword />
+            </PublicOnlyRoute>
+          }
+        />
+        <Route
+          path="/reset-password/:token"
+          element={
+            <PublicOnlyRoute>
+              <ResetPassword />
+            </PublicOnlyRoute>
+          }
+        />
+        <Route
+          path="/invitations/:token"
+          element={
+            <ProtectedRoute>
+              <InvitationPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/app"
+          element={
+            <ProtectedRoute>
+              <WorkspaceLayout theme={theme} onToggleTheme={toggleTheme} />
+            </ProtectedRoute>
           }
         >
           <Route index element={<Dashboard />} />
@@ -124,7 +156,9 @@ const App = () => {
         <Route path="*" element={<NotFound />} />
       </Routes>
       <AppFooter />
-    </BrowserRouter>
+        </BrowserRouter>
+      </WorkspaceProvider>
+    </AuthProvider>
   );
 };
 

@@ -2,7 +2,33 @@ const API_BASE_URL =
   import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const ACCESS_TOKEN_KEY = 'taskflow-access-token';
 
-export const apiRequest = (path, options = {}) => {
+let refreshPromise = null;
+
+const refreshAccessToken = async () => {
+  if (!refreshPromise) {
+    refreshPromise = fetch(`${API_BASE_URL}/auth/refresh`, {
+      method: 'POST',
+      credentials: 'include',
+    })
+      .then(async (res) => {
+        if (!res.ok) return null;
+        const payload = await res.json().catch(() => null);
+        const newToken =
+          payload?.data?.accessToken || payload?.accessToken || null;
+        if (newToken) {
+          window.sessionStorage.setItem(ACCESS_TOKEN_KEY, newToken);
+        }
+        return newToken;
+      })
+      .catch(() => null)
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+};
+
+export const apiRequest = async (path, options = {}, hasRetried = false) => {
   const headers = new Headers(options.headers || {});
   const accessToken = window.sessionStorage.getItem(ACCESS_TOKEN_KEY);
 
@@ -13,11 +39,26 @@ export const apiRequest = (path, options = {}) => {
     headers.set('Authorization', `Bearer ${accessToken}`);
   }
 
-  return fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
     headers,
     credentials: 'include',
   });
+
+  if (
+    response.status === 401 &&
+    !hasRetried &&
+    !path.startsWith('/auth/login') &&
+    !path.startsWith('/auth/register') &&
+    !path.startsWith('/auth/refresh')
+  ) {
+    const newToken = await refreshAccessToken();
+    if (newToken) {
+      return apiRequest(path, options, true);
+    }
+  }
+
+  return response;
 };
 
 export const readApiResponse = async (response) => {
@@ -131,6 +172,14 @@ export const api = {
     assign: (id, assignee) => patchJson(`/tasks/${id}/assignee`, { assignee }),
     comments: (id) => getJson(`/tasks/${id}/comments`),
     addComment: (id, content) => postJson(`/tasks/${id}/comments`, { content }),
+    updateComment: (commentId, content) =>
+      patchJson(`/comments/${commentId}`, { content }),
+    deleteComment: (commentId) => deleteJson(`/comments/${commentId}`),
+  },
+  invitations: {
+    validate: (token) => getJson(`/invitations/${token}`),
+    accept: (token) => postJson(`/invitations/${token}/accept`, {}),
+    decline: (token) => postJson(`/invitations/${token}/decline`, {}),
   },
   notifications: {
     list: (params = '') => getJson(`/notifications${params}`),
@@ -143,5 +192,8 @@ export const api = {
     tasksByStatus: (query) => getJson(`/analytics/tasks-by-status?${query}`),
     tasksByPriority: (query) =>
       getJson(`/analytics/tasks-by-priority?${query}`),
+    completionTrend: (query) =>
+      getJson(`/analytics/completion-trend?${query}`),
+    teamWorkload: (query) => getJson(`/analytics/team-workload?${query}`),
   },
 };

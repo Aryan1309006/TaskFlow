@@ -61,7 +61,7 @@ const WorkplaceForm = () => {
 
     const handleEscape = (event) => {
       if (event.key === 'Escape' && !isSubmitting) {
-        navigate('/workspace');
+        navigate('/app');
       }
     };
 
@@ -224,7 +224,7 @@ const WorkplaceForm = () => {
       className="fixed inset-0 z-50 grid place-items-center bg-slate-950/55 p-3 backdrop-blur-sm sm:p-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !isSubmitting) {
-          navigate('/workspace');
+          navigate('/app');
         }
       }}
     >
@@ -237,7 +237,7 @@ const WorkplaceForm = () => {
         <button
           type="button"
           aria-label="Close workspace form"
-          onClick={() => navigate('/workspace/workspaces')}
+          onClick={() => navigate('/app/workspaces')}
           disabled={isSubmitting}
           className="absolute right-4 top-4 z-10 grid size-9 place-items-center rounded-full border border-slate-200 bg-white/90 text-slate-500 shadow-sm transition hover:bg-slate-100 hover:text-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
         >
@@ -322,7 +322,7 @@ const WorkplaceForm = () => {
                 )}
                 <button
                   type="button"
-                  onClick={() => navigate('/workspace')}
+                  onClick={() => navigate('/app')}
                   className="inline-flex h-11 items-center gap-2 rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white transition hover:bg-violet-700"
                 >
                   Open workspace
@@ -553,7 +553,7 @@ const WorkplaceForm = () => {
               <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end dark:border-slate-800">
                 <button
                   type="button"
-                  onClick={() => navigate('/workspace')}
+                  onClick={() => navigate('/app')}
                   className="h-11 rounded-xl border border-slate-200 px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   Cancel

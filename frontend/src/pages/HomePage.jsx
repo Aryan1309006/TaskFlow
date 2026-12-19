@@ -154,7 +154,7 @@ const HomePage = ({ theme, onToggleTheme }) => (
             ))}
           </ul>
           <Link
-            to="/workspace"
+            to="/app"
             className="mt-8 inline-flex items-center gap-2 font-semibold text-indigo-700 transition hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
           >
             Explore your workspace
@@ -240,7 +240,7 @@ const HomePage = ({ theme, onToggleTheme }) => (
             <ArrowRight size={18} />
           </Link>
           <Link
-            to="/workspace"
+            to="/app"
             className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20"
           >
             Open TaskFlow

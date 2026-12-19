@@ -57,7 +57,7 @@ const Dashboard = () => {
           api.tasks.mine('?limit=50'),
         ]);
         if (!active) return;
-        const wsList = Array.isArray(wsRes?.data) ? wsRes.data : [];
+        const wsList = wsRes?.data?.workspaces || [];
         setWorkspacesList(wsList);
         const myTasks = tasksRes?.data?.tasks || [];
         setTasks(myTasks);
@@ -65,7 +65,7 @@ const Dashboard = () => {
         if (wsList.length > 0) {
           const projRes = await api.projects.listByWorkspace(wsList[0]._id);
           if (!active) return;
-          const projList = Array.isArray(projRes?.data) ? projRes.data : [];
+          const projList = projRes?.data?.projects || [];
           setProjects(projList);
           if (projList.length > 0) {
             const actRes = await api.projects.activities(
@@ -95,14 +95,14 @@ const Dashboard = () => {
   );
   const firstWorkspace = workspacesList[0];
   const projectsPath = firstWorkspace
-    ? `/workspace/${firstWorkspace._id}/projects`
-    : '/workspace/workspaces';
+    ? `/app/${firstWorkspace._id}/projects`
+    : '/app/workspaces';
 
   const dashboardLinks = [
     {
       title: 'Workspaces',
       number: workspacesList.length,
-      to: '/workspace/workspaces',
+      to: '/app/workspaces',
       icon: Building2,
     },
     {
@@ -114,7 +114,7 @@ const Dashboard = () => {
     {
       title: 'Tasks',
       number: tasks.length,
-      to: '/workspace/tasks',
+      to: '/app/tasks',
       icon: ListTodo,
     },
     {
