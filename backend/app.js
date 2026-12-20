@@ -27,6 +27,7 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+
 app.use("/api/auth", limiter, require("./src/routes/auth.routes"));
 app.use("/api/users", require("./src/routes/user.routes"));
 app.use("/api/workspaces", require("./src/routes/workplace.routes"));
